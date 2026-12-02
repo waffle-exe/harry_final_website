@@ -1,0 +1,1136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Yatra Ventures · Admin</title>
+<meta name="robots" content="noindex,nofollow" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#f3f6f4; --card:#fff; --ink:#14261f; --muted:#62746b; --line:#e0e8e3;
+  --brand:#16402f; --brand2:#1d4d3a; --gold:#e3c58b; --gold-ink:#7a5a14;
+  --danger:#c2495c; --ok:#1d7a52; --warn:#b7791f; --info:#2b6cb0;
+  --r:16px; --shadow:0 1px 2px rgba(20,38,31,.05),0 8px 24px rgba(20,38,31,.06);
+  --sans:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.55;font-size:14px;min-height:100vh;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+[hidden]{display:none!important}
+.mono{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)} .small{font-size:12px} .right{text-align:right}
+
+/* ---------- buttons & inputs ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:9px 18px;border-radius:999px;font-weight:500;font-size:13px;background:#fff;border:1px solid var(--line);transition:.18s;white-space:nowrap}
+.btn:hover{border-color:#c4d2ca;background:#f8faf9}
+.btn.primary{background:var(--brand2);color:#fff;border-color:var(--brand2)}
+.btn.primary:hover{background:var(--brand)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#2a2410}
+.btn.danger{color:var(--danger);border-color:#f1ccd2}
+.btn.danger:hover{background:#fdf0f2}
+.btn.sm{min-height:32px;padding:5px 12px;font-size:12px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.icon-btn{width:34px;height:34px;border-radius:10px;display:inline-grid;place-items:center;color:var(--muted)}
+.icon-btn:hover{background:#eef3f0;color:var(--ink)}
+input,select,textarea{width:100%;min-height:42px;padding:9px 12px;border-radius:12px;border:1.5px solid #d5dfd9;background:#fff;font-size:14px}
+textarea{resize:vertical;min-height:84px;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand2);box-shadow:0 0 0 3px rgba(29,77,58,.14)}
+input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--brand2)}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:500;color:var(--muted);min-width:0}
+label.f .hint{font-weight:300;font-size:11.5px}
+label.f .req{color:var(--danger)}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);cursor:pointer;font-weight:400}
+.switch{position:relative;width:38px;height:22px;border-radius:999px;background:#cfd9d3;transition:.2s;flex:none}
+.switch::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch.on{background:var(--ok)} .switch.on::after{left:19px}
+
+/* ---------- auth screen ---------- */
+#auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(1200px 600px at 10% -10%,#285c46 0,transparent 60%),radial-gradient(900px 500px at 110% 110%,#1b4a39 0,transparent 55%),#0d261d}
+.auth-card{width:min(430px,100%);background:#fff;border-radius:24px;padding:34px 30px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:14px}
+.brand i{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;color:var(--gold-ink);font-style:normal}
+.brand em{font-style:normal;color:var(--gold-ink)}
+.auth-card h1{font-size:22px;margin:22px 0 4px}
+.auth-card p.sub{color:var(--muted);margin-bottom:18px;font-size:13px}
+.auth-card form{display:grid;gap:14px}
+.seg{display:flex;gap:4px;padding:4px;background:#eef3f0;border-radius:999px;margin-bottom:16px}
+.seg button{flex:1;padding:8px;border-radius:999px;font-weight:500;font-size:13px;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 6px rgba(0,0,0,.1)}
+.msg{padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.5}
+.msg.err{background:#fdeef0;color:#a8233a;border:1px solid #f3c0c8}
+.msg.ok{background:#e8f6ee;color:#1d6b48;border:1px solid #bfe3cf}
+.msg.info{background:#eef5ff;color:#244a7c;border:1px solid #c9dcf5}
+.uid{display:block;word-break:break-all;padding:8px 10px;border-radius:10px;background:#f1f6f3;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;user-select:all}
+
+/* ---------- shell ---------- */
+#shell{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+aside.side{position:sticky;top:0;height:100vh;background:var(--brand);color:#e9f1ed;display:flex;flex-direction:column;padding:20px 14px;overflow-y:auto}
+aside.side .brand{color:#fff;padding:2px 8px 18px}
+aside.side .brand i{color:var(--gold)}
+aside.side .brand em{color:var(--gold)}
+.nav{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:#cfe0d8;text-decoration:none;font-weight:400;transition:.15s}
+.nav a svg{width:18px;height:18px;flex:none;opacity:.9}
+.nav a:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav a.on{background:rgba(227,197,139,.16);color:var(--gold);font-weight:500}
+.nav .cnt{margin-left:auto;min-width:22px;padding:1px 7px;border-radius:999px;background:var(--gold);color:#2a2410;font-size:11px;font-weight:600;text-align:center}
+.nav .sep{height:1px;background:rgba(255,255,255,.12);margin:10px 8px}
+.side-foot{margin-top:auto;padding:14px 8px 0;border-top:1px solid rgba(255,255,255,.12);font-size:12px;color:#b8cdc3}
+.side-foot b{display:block;color:#fff;font-weight:500;word-break:break-all}
+.side-foot button{margin-top:10px;color:var(--gold);font-weight:500}
+main{min-width:0;padding:0 28px 60px}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:16px 0;background:linear-gradient(var(--bg) 70%,transparent)}
+.topbar h1{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.topbar .grow{flex:1}
+.burger{display:none;width:40px;height:40px;border-radius:12px;background:#fff;border:1px solid var(--line);place-items:center}
+.banner{margin:0 0 14px}
+.scrim{display:none}
+
+/* ---------- cards / tables ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px}
+.stat{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.stat small{display:block;color:var(--muted);font-size:12px;font-weight:500;letter-spacing:.04em}
+.stat strong{display:block;font-size:26px;font-weight:600;margin-top:2px;letter-spacing:-.01em}
+.stat span{font-size:12px;color:var(--muted)}
+.stat.hl{background:linear-gradient(135deg,var(--brand2),var(--brand));color:#fff;border:0}
+.stat.hl small,.stat.hl span{color:#cfe0d8}
+.stat.hl strong{color:var(--gold)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin-bottom:18px}
+.panel{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line);padding:18px;min-width:0}
+.panel h3{font-size:15px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.panel h3 .grow{flex:1}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:10px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%;min-width:0}
+.bars i{display:block;width:100%;max-width:26px;border-radius:6px 6px 2px 2px;background:linear-gradient(var(--brand2),#3f8f68);min-height:3px}
+.bars i.zero{background:#dfe8e3}
+.bars span{font-size:10px;color:var(--muted)}
+.bars b{font-size:11px;font-weight:600}
+.rank{display:grid;gap:10px}
+.rank div{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px}
+.rank .bar{grid-column:1/-1;height:6px;border-radius:6px;background:#e9f0ec;overflow:hidden}
+.rank .bar i{display:block;height:100%;background:var(--gold)}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.toolbar .search{flex:1 1 240px;max-width:380px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:6px 13px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12.5px;font-weight:500;color:var(--muted)}
+.chip.on{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.chip b{font-weight:600;margin-left:4px;opacity:.8}
+.tablewrap{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:12px 14px;text-align:left;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:#f8faf9;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fafcfb}
+td .t1{font-weight:500} td .t2{font-size:12px;color:var(--muted)}
+.thumb{width:56px;height:44px;border-radius:10px;background:#dfe8e3 center/cover no-repeat;flex:none}
+.cellflex{display:flex;align-items:center;gap:12px;min-width:0}
+.acts{display:flex;gap:2px;justify-content:flex-end;flex-wrap:nowrap}
+.empty{padding:46px 20px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:capitalize;background:#eef3f0;color:var(--muted);white-space:nowrap}
+.badge.new{background:#fdf3dc;color:#8a5d0b}
+.badge.contacted{background:#e6f0fd;color:#245a9e}
+.badge.confirmed,.badge.paid,.badge.completed,.badge.on{background:#e3f5ea;color:#1a6b46}
+.badge.cancelled,.badge.closed,.badge.off{background:#fbe9ec;color:#a8233a}
+.badge.flights{background:#e6f0fd;color:#245a9e} .badge.cabs{background:#fdf3dc;color:#8a5d0b} .badge.holidays{background:#e3f5ea;color:#1a6b46}
+select.status{min-height:34px;padding:4px 28px 4px 10px;border-radius:999px;font-size:12.5px;font-weight:500;width:auto;background-color:#fff}
+
+/* ---------- modal ---------- */
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(10,24,18,.55);backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px;animation:fade .18s}
+@keyframes fade{from{opacity:0}}
+.modal{background:#fff;border-radius:22px;width:min(760px,100%);max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:up .22s}
+.modal.sm{width:min(440px,100%)}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+.modal header{display:flex;align-items:center;gap:10px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.modal header h2{font-size:17px;font-weight:600;flex:1}
+.modal .body{padding:20px 22px;overflow-y:auto;flex:1}
+.modal footer{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:14px 22px;border-top:1px solid var(--line);background:#fafcfb;border-radius:0 0 22px 22px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.formgrid .full{grid-column:1/-1}
+.trips{display:flex;flex-wrap:wrap;gap:8px 16px;padding:4px 0}
+.imgprev{height:120px;border-radius:12px;background:#eef3f0 center/cover no-repeat;border:1px dashed #c7d5cd;display:grid;place-items:center;color:var(--muted);font-size:12px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:8px 14px;font-size:13.5px}
+.kv dt{color:var(--muted)} .kv dd{min-width:0;word-break:break-word}
+.lines{display:grid;gap:6px;margin:8px 0}
+.lines div{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:10px;background:#f4f8f6}
+.sum{display:grid;gap:5px;margin:14px 0;padding:14px;border-radius:14px;background:#f4f8f6}
+.sum div{display:flex;justify-content:space-between}
+.sum .tot{font-weight:600;font-size:15px;border-top:1px solid #dbe5df;padding-top:8px;margin-top:3px}
+.hr{height:1px;background:var(--line);margin:16px 0}
+.sec-title{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+
+#toasts{position:fixed;right:16px;bottom:16px;z-index:200;display:grid;gap:8px;max-width:calc(100% - 32px)}
+.toast{padding:12px 16px;border-radius:14px;background:#14261f;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.3);font-size:13px;animation:up .2s}
+.toast.err{background:#a8233a}
+.loading{padding:60px 0;text-align:center;color:var(--muted)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){ .grid2{grid-template-columns:1fr} }
+@media (max-width:900px){
+  #shell{grid-template-columns:1fr}
+  aside.side{position:fixed;z-index:60;left:0;top:0;width:280px;max-width:84vw;transform:translateX(-102%);transition:transform .25s}
+  body.nav-open aside.side{transform:none;box-shadow:0 0 60px rgba(0,0,0,.4)}
+  body.nav-open .scrim{display:block;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45)}
+  .burger{display:grid}
+  main{padding:0 16px 50px}
+  .topbar h1{font-size:19px}
+}
+@media (max-width:760px){
+  /* tables become stacked cards */
+  table.stack thead{display:none}
+  table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
+  table.stack tr{padding:12px 14px;border-bottom:1px solid var(--line)}
+  table.stack td{border:0;padding:5px 0;display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:right}
+  table.stack td::before{content:attr(data-l);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;flex:none}
+  table.stack td.first{display:block;text-align:left;padding-bottom:8px}
+  table.stack td.first::before,table.stack td.nolabel::before{display:none}
+  table.stack td.acts-td{justify-content:flex-end}
+  .formgrid{grid-template-columns:1fr}
+  .kv{grid-template-columns:1fr;gap:0}
+  .kv dt{margin-top:8px;font-size:12px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:10px}
+  .stat{padding:14px} .stat strong{font-size:21px}
+  .toolbar .search{max-width:none}
+  .overlay{padding:0;place-items:end stretch}
+  .modal,.modal.sm{width:100%;max-height:94vh;max-height:94dvh;border-radius:22px 22px 0 0}
+  .modal footer{border-radius:0}
+  .modal footer .btn{flex:1}
+}
+@media (max-width:420px){ .auth-card{padding:26px 20px} .topbar .btn span.lbl{display:none} }
+</style>
+</head>
+<body>
+
+<!-- ============ SIGN-IN / ACCESS SCREEN ============ -->
+<section id="auth">
+  <div class="auth-card" id="authCard"></div>
+</section>
+
+<!-- ============ ADMIN SHELL ============ -->
+<div id="shell" hidden>
+  <aside class="side" id="side">
+    <div class="brand"><i>▲</i><span>Yatra <em>Ventures</em></span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">Signed in as<b id="meMail"></b><button id="logoutBtn" type="button">Log out</button></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <main>
+    <div class="topbar">
+      <button class="burger" id="burger" type="button" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <h1 id="title">Dashboard</h1>
+      <span class="grow"></span>
+      <span id="topActions"></span>
+    </div>
+    <div id="banner" class="banner"></div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toasts"></div>
+
+<script>
+/* Sample content copied from the website, used by "Load sample data" in Settings */
+window.__SEED__ = {"packages":[{"active":true,"inclusions":["Accommodation on twin sharing","Daily breakfast","Private cab for all transfers and sightseeing","All toll, parking and driver charges","24/7 trip support"],"exclusions":["Flights or train tickets to the start point","Lunch and dinner unless mentioned","Personal expenses, tips and entry tickets","Anything not listed in inclusions"],"id":"kashmir-valley","name":"Kashmir Valley","region":"Jammu & Kashmir","days":"6N / 7D","price":28999,"category":"mountains","tag":"Bestseller","img":"https://images.unsplash.com/photo-1767601047620-6650345cbaa5?fm=jpg&q=75&w=900&auto=format&fit=crop&ixlib=rb-4.1.0","blurb":"Houseboats, meadows and snow-capped peaks.","details":"Wake up on a Dal Lake houseboat, ride a gondola in Gulmarg and walk through the green meadows of Pahalgam. A relaxed Kashmir itinerary with comfortable stays.","itinerary":["Day 1: Arrive in Srinagar, houseboat check-in and shikara ride","Day 2: Mughal gardens and old city walk","Day 3: Srinagar to Gulmarg, gondola ride","Day 4: Gulmarg to Pahalgam via Awantipora","Day 5: Betaab Valley and Aru Valley","Day 6: Free morning and shopping, return to Srinagar","Day 7: Departure"],"trips":["couple","family","friends"],"lat":34.08,"lng":74.8,"order":1},{"active":true,"inclusions":["Accommodation on twin sharing","Daily breakfast","Private cab for all transfers and sightseeing","All toll, parking and driver charges","24/7 trip support"],"exclusions":["Flights or train tickets to the start point","Lunch and dinner unless mentioned","Personal expenses, tips and entry tickets","Anything not listed in inclusions"],"id":"manali-shimla","name":"Manali & Shimla","region":"Himachal Pradesh","days":"5N / 6D","price":19999,"category":"mountains","tag":"Honeymoon","img":"https://images.unsplash.com/photo-1767601047966-8b5ea4885007?fm=jpg&q=75&w=900&auto=format&fit=crop&ixlib=rb-4.1.0","blurb":"Pine forests, mountain passes and cosy stays.","details":"Two classic hill stations in one easy trip, with the Mall Road of Shimla, the Solang Valley of Manali and the scenic drive in between.","itinerary":["Day 1: Arrive in Shimla, Mall Road and Ridge","Day 2: Kufri day trip","Day 3: Shimla to Manali via Kullu","Day 4: Solang Valley and Atal Tunnel","Day 5: Old Manali, Hadimba Temple","Day 6: Departure"],"trips":["couple","friends","family"],"lat":32.24,"lng":77.19,"order":2},{"active":true,"inclusions":["Accommodation on twin sharing","Daily breakfast","Private cab for all transfers and sightseeing","All toll, parking and driver charges","24/7 trip support"],"exclusions":["Flights or train tickets to the start point","Lunch and dinner unless mentioned","Personal expenses, tips and entry tickets","Anything not listed in inclusions"],"id":"ladakh-expedition","name":"Ladakh Expedition","region":"Ladakh","days":"7N / 8D","price":38499,"category":"mountains","tag":"Adventure","img":"https://images.unsplash.com/photo-1770034568779-af19841f2aeb?fm=jpg&q=75&w=900&auto=format&fit=crop&ixlib=rb-4.1.0","blurb":"High-altitude lakes and dramatic landscapes.","details":"Pangong, Nubra and Leh with time to acclimatise. Inner line permits and oxygen support are arranged by our team.","itinerary":["Day 1: Arrive in Leh and rest to acclimatise","Day 2: Leh local sightseeing, Shanti Stupa","Day 3: Leh to Nubra via Khardung La","Day 4: Hunder sand dunes and Diskit","Day 5: Nubra to Pangong Lake","Day 6: Pangong to Leh via Chang La","Day 7: Sangam, Magnetic Hill, Hall of Fame","Day 8: Departure"],"trips":["solo","friends"],"lat":34.15,"lng":77.58,"order":3},{"active":true,"inclusions":["Accommodation on twin sharing","Daily breakfast","Private cab for all transfers and sightseeing","All toll, parking and driver charges","24/7 trip support"],"exclusions":["Flights or train tickets to the start point","Lunch and dinner unless mentioned","Personal expenses, tips and entry tickets","Anything not listed in inclusions"],"id":"kerala-backwaters","name":"Kerala Backwaters","region":"Kerala","days":"5N / 6D","price":24999,"category":"rivers","tag":"Family","img":"https://images.unsplash.com/photo-1448099940878-e0c48ea3a165?fm=jpg&q=75&w=900&auto=format&fit=crop&ixlib=rb-4.1.0","blurb":"Houseboat cruises through calm green waterways.","details":"Cochin, Munnar-style hills and a full night on an Alleppey houseboat. Easy pace, suitable for kids and grandparents.","itinerary":["Day 1: Arrive in Kochi, Fort Kochi walk","Day 2: Kochi to Thekkady, spice plantation","Day 3: Thekkady to Alleppey","Day 4: Houseboat cruise with all meals","Day 5: Kumarakom bird sanctuary","Day 6: Departure"],"trips":["couple","family","bachelorette"],"lat":9.5,"lng":76.34,"order":4},{"active":true,"inclusions":["Accommodation on twin sharing","Daily breakfast","Private cab for all transfers and sightseeing","All toll, parking and driver charges","24/7 trip support"],"exclusions":["Flights or train tickets to the start point","Lunch and dinner unless mentioned","Personal expenses, tips and entry tickets","Anything not listed in inclusions"],"id":"munnar-tea-hills","name":"Munnar Tea Hills","region":"Kerala","days":"4N / 5D","price":17999,"category":"mountains","tag":"Relaxing","img":"https://images.unsplash.com/photo-1767601047773-cebe39332fc5?fm=jpg&q=75&w=900&auto=format&fit=crop&ixlib=rb-4.1.0","blurb":"Mist-covered tea estates and cool mornings.","details":"A slow trip through tea estates, viewpoints and waterfalls with a stay among the plantations.","itinerary":["Day 1: Kochi to Munnar via Cheeyappara waterfalls","Day 2: Tea museum, Mattupetty Dam, Echo Point","Day 3: Eravikulam National Park, Top Station","Day 4: Free day, optional trek","Day 5: Return and departure"],"trips":["solo","couple","family"],"lat":10.09,"lng":77.06,"order":5},{"active":true,"inclusions":["Accommodation on twin sharing","Daily breakfast","Private cab for all transfers and sightseeing","All toll, parking and driver charges","24/7 trip support"],"exclusions":["Flights or train tickets to the start point","Lunch and dinner unless mentioned","Personal expenses, tips and entry tickets","Anything not listed in inclusions"],"id":"uttarakhand-trails","name":"Uttarakhand Trails","region":"Uttarakhand","days":"6N / 7D","price":21999,"category":"mountains","tag":"Trekking","img":"https://images.unsplash.com/photo-1767601047963-5803e244da78?fm=jpg&q=75&w=900&auto=format&fit=crop&ixlib=rb-4.1.0","blurb":"Winding mountain roads and forest trails.","details":"Rishikesh to Mussoorie and the forest trails around Chopta. Includes an easy guided trek.","itinerary":["Day 1: Arrive in Rishikesh, Ganga aarti","Day 2: River rafting and Laxman Jhula","Day 3: Rishikesh to Mussoorie","Day 4: Mussoorie to Chopta","Day 5: Tungnath and Chandrashila trek","Day 6: Chopta to Haridwar","Day 7: Departure"],"trips":["solo","friends"],"lat":30.46,"lng":78.07,"order":6},{"active":true,"inclusions":["Accommodation on twin sharing","Daily breakfast","Private cab for all transfers and sightseeing","All toll, parking and driver charges","24/7 trip support"],"exclusions":["Flights or train tickets to the start point","Lunch and dinner unless mentioned","Personal expenses, tips and entry tickets","Anything not listed in inclusions"],"id":"coorg-rivers-coffee","name":"Coorg Rivers & Coffee","region":"Karnataka","days":"4N / 5D","price":23499,"category":"rivers","tag":"Nature","img":"https://images.unsplash.com/photo-1751381242854-b798138a753c?fm=jpg&q=75&w=900&auto=format&fit=crop&ixlib=rb-4.1.0","blurb":"Turquoise rivers, plantations and slow mornings.","details":"Plantation homestays, waterfalls and the Dubare elephant camp, an easy getaway from Bengaluru.","itinerary":["Day 1: Bengaluru to Coorg, plantation check-in","Day 2: Abbey Falls, Raja's Seat, Madikeri Fort","Day 3: Dubare Elephant Camp and river rafting","Day 4: Talacauvery and Bhagamandala","Day 5: Return to Bengaluru"],"trips":["friends","bachelorette","couple"],"lat":12.42,"lng":75.74,"order":7},{"active":true,"inclusions":["Accommodation on twin sharing","Daily breakfast","Airport transfers and rental car","Guided glacier walk","Visa documentation help"],"exclusions":["Flights or train tickets to the start point","Lunch and dinner unless mentioned","Personal expenses, tips and entry tickets","Anything not listed in inclusions"],"id":"iceland-rivers-canyons","name":"Iceland Rivers & Canyons","region":"Iceland","days":"6N / 7D","price":124999,"category":"rivers","tag":"International","img":"https://images.unsplash.com/photo-1782489238585-9bf48e9211e6?fm=jpg&q=75&w=900&auto=format&fit=crop&ixlib=rb-4.1.0","blurb":"Glacial rivers carving through green canyons.","details":"The Golden Circle, the south coast waterfalls and the Fjadrargljufur canyon. Visa assistance available on request.","itinerary":["Day 1: Arrive in Reykjavik","Day 2: Golden Circle: Thingvellir, Geysir, Gullfoss","Day 3: South coast: Seljalandsfoss and Skogafoss","Day 4: Fjadrargljufur canyon and Vik black sand beach","Day 5: Glacier walk at Solheimajokull","Day 6: Blue Lagoon","Day 7: Departure"],"trips":["couple","friends","bachelorette"],"order":8}],"gems":[{"id":"tirthan-valley","name":"Tirthan Valley","region":"Himachal Pradesh","blurb":"Riverside stays, pine forests and trout streams, away from the Manali rush.","season":"Mar – Jun","days":"3–4 days","crowd":1,"trips":["solo","couple","friends"],"img":"https://images.unsplash.com/photo-1767601047963-5803e244da78?fm=jpg&q=75&w=900&auto=format&fit=crop&ixlib=rb-4.1.0","pos":"center 30%","lat":31.63,"lng":77.45,"order":1,"active":true},{"id":"chopta","name":"Chopta","region":"Uttarakhand","blurb":"Meadows and forest trails on the way to Tungnath, still calm and unspoiled.","season":"Apr – Jun","days":"3–4 days","crowd":2,"trips":["solo","friends","couple"],"img":"https://images.unsplash.com/photo-1767601047966-8b5ea4885007?fm=jpg&q=75&w=900&auto=format&fit=crop&ixlib=rb-4.1.0","pos":"center 65%","lat":30.38,"lng":79.09,"order":2,"active":true},{"id":"ziro-valley","name":"Ziro Valley","region":"Arunachal Pradesh","blurb":"Rice fields, pine-covered hills and the warm culture of the Apatani people.","season":"Mar – Oct","days":"4–5 days","crowd":1,"trips":["solo","couple","friends"],"img":"https://images.unsplash.com/photo-1767601047773-cebe39332fc5?fm=jpg&q=75&w=900&auto=format&fit=crop&ixlib=rb-4.1.0","pos":"center 40%","lat":27.55,"lng":93.83,"order":3,"active":true},{"id":"gurez-valley","name":"Gurez Valley","region":"Jammu & Kashmir","blurb":"A remote valley of clear rivers and snow peaks, reachable mostly in summer.","season":"Jun – Sep","days":"3–4 days","crowd":1,"trips":["solo","friends"],"img":"https://images.unsplash.com/photo-1767601047620-6650345cbaa5?fm=jpg&q=75&w=900&auto=format&fit=crop&ixlib=rb-4.1.0","pos":"center 70%","lat":34.63,"lng":74.84,"order":4,"active":true},{"id":"majuli","name":"Majuli","region":"Assam","blurb":"One of the largest river islands in the world, with quiet villages and monasteries.","season":"Oct – Mar","days":"2–3 days","crowd":2,"trips":["solo","couple","family"],"img":"https://images.unsplash.com/photo-1751381242854-b798138a753c?fm=jpg&q=75&w=900&auto=format&fit=crop&ixlib=rb-4.1.0","pos":"center 55%","lat":26.95,"lng":94.17,"order":5,"active":true},{"id":"munsiyari","name":"Munsiyari","region":"Uttarakhand","blurb":"A Himalayan village facing the Panchachuli peaks, far from the usual hill-station crowds.","season":"Apr – Jun","days":"4–5 days","crowd":2,"trips":["solo","couple","family","friends"],"img":"https://images.unsplash.com/photo-1770034568779-af19841f2aeb?fm=jpg&q=75&w=900&auto=format&fit=crop&ixlib=rb-4.1.0","pos":"center 45%","lat":30.07,"lng":80.24,"order":6,"active":true}],"offers":[{"code":"YATRA10","title":"10% off on holiday packages","text":"Save 10% (up to ₹3,000) on bookings above ₹15,000.","type":"percent","value":10,"maxDiscount":3000,"minAmount":15000,"active":true,"showOnSite":true},{"code":"FLAT1500","title":"₹1,500 off on your trip","text":"Flat ₹1,500 off on bookings above ₹20,000.","type":"flat","value":1500,"minAmount":20000,"active":true,"showOnSite":true},{"code":"HOLIDAY26","title":"5% off, no minimum","text":"A little extra for planning ahead. Valid on any holiday package.","type":"percent","value":5,"maxDiscount":2000,"minAmount":0,"active":true,"showOnSite":true}],"testimonials":[{"name":"Ananya Sharma","rating":5,"active":true,"trip":"Kashmir Valley, 6N / 7D","text":"Everything was planned perfectly, from the flights to the houseboat stay. We just had to enjoy the trip."},{"name":"Rohit Verma","rating":5,"active":true,"trip":"Manali & Shimla, 5N / 6D","text":"Transparent pricing and a very responsive team. The cab was on time at every pickup."},{"name":"Meera Nair","rating":5,"active":true,"trip":"Kerala Backwaters, 5N / 6D","text":"A calm, beautifully organised holiday for our whole family. We will book with Yatra Ventures again."}],"settings":{"email":"hello@yatraventures.example","phone":"+91 00000 00000","whatsapp":"","address":"","taxPercent":5}};
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getDatabase, ref, onValue, update, remove, get, push }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+/* ------------------------------------------------------------------ */
+/*  Firebase                                                          */
+/* ------------------------------------------------------------------ */
+const firebaseConfig = {
+  apiKey: "AIzaSyAzRyih1g2SxRuMm1Z-XDzj6SZzQ_L4rTE",
+  authDomain: "yatraventures.firebaseapp.com",
+  databaseURL: "https://yatraventures-default-rtdb.firebaseio.com",
+  projectId: "yatraventures",
+  storageBucket: "yatraventures.firebasestorage.app",
+  messagingSenderId: "187880250165",
+  appId: "1:187880250165:web:1a9c594655ca74f664ca7c",
+  measurementId: "G-2ZJLX4X2JW"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+/* ------------------------------------------------------------------ */
+/*  Helpers                                                           */
+/* ------------------------------------------------------------------ */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const inr = (n) => "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN");
+const when = (t) => t ? new Date(t).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "–";
+const day = (t) => t ? new Date(t).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "–";
+const arr = (v) => Array.isArray(v) ? v.filter((x) => x != null) : v && typeof v === "object" ? Object.values(v) : [];
+const cleanCode = (c) => String(c || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+const digits = (s) => String(s || "").replace(/[^\d]/g, "");
+const clean = (o) => JSON.parse(JSON.stringify(o)); // drops undefined / NaN
+const TRIPS = [["solo", "Solo"], ["couple", "Couple"], ["friends", "Friends"], ["bachelorette", "Bachelorette"], ["family", "Family"]];
+const BOOKING_STATUS = ["new", "contacted", "confirmed", "paid", "completed", "cancelled"];
+const ENQ_STATUS = ["new", "contacted", "closed"];
+
+const ICON = {
+  home: '<path d="M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/>',
+  book: '<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 4v16"/>',
+  chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  mountain: '<path d="M2 20l6.5-11 4 6.5 3-4.5L22 20z"/>',
+  gem: '<path d="M6 3h12l4 6-10 13L2 9z"/><path d="M2 9h20"/>',
+  tag: '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1"/>',
+  star: '<polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  trash: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="M18 6L6 18M6 6l12 12"/>',
+  dl: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>',
+};
+const svg = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n] || ""}</svg>`;
+
+function toast(text, type = "") {
+  const el = document.createElement("div");
+  el.className = "toast " + type;
+  el.textContent = text;
+  $("#toasts").appendChild(el);
+  setTimeout(() => el.remove(), type === "err" ? 6000 : 3000);
+}
+const fail = (e) => {
+  console.error(e);
+  const denied = e && (e.code === "PERMISSION_DENIED" || /permission/i.test(e.message || ""));
+  toast(denied ? "Permission denied. Publish database.rules.json and make sure this account is an admin." : (e && e.message) || "Something went wrong", "err");
+};
+const authError = (e) => {
+  const c = (e && e.code) || "";
+  if (/invalid-credential|wrong-password|user-not-found/.test(c)) return "Incorrect email or password.";
+  if (/email-already-in-use/.test(c)) return "An account with this email already exists. Log in instead.";
+  if (/weak-password/.test(c)) return "Password must be at least 6 characters.";
+  if (/invalid-email/.test(c)) return "Enter a valid email address.";
+  if (/operation-not-allowed/.test(c)) return "Email/Password sign-in is off. Firebase Console → Authentication → Sign-in method → enable Email/Password.";
+  if (/unauthorized-domain/.test(c)) return "This address is not an authorised domain. Open the portal from http://localhost (see README) instead of file://.";
+  if (/network/.test(c)) return "Network error. Check your connection.";
+  if (/too-many/.test(c)) return "Too many attempts. Try again in a few minutes.";
+  return (e && e.message) || "Could not sign in.";
+};
+
+/* ------------------------------------------------------------------ */
+/*  State                                                             */
+/* ------------------------------------------------------------------ */
+let me = null;
+const D = {};          // live data per node
+const loaded = {};     // which nodes have arrived
+const nodeErrors = {}; // nodes that failed to load
+let unsubs = [];
+const F = { q: "", status: "all", type: "all" };   // view filters
+const NODES = ["packages", "gems", "coupons", "bookings", "requests", "testimonials", "subscribers", "settings", "admins", "adminInfo"];
+
+const list = (n) => Object.entries(D[n] || {}).map(([id, v]) => ({ ...(v && typeof v === "object" ? v : {}), id }));
+const byNew = (a, b) => (b.createdAt || 0) - (a.createdAt || 0);
+const byOrder = (a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || (a.createdAt || 0) - (b.createdAt || 0);
+
+/* ------------------------------------------------------------------ */
+/*  Auth screen                                                       */
+/* ------------------------------------------------------------------ */
+let authMode = "login";
+function showAuth(message) {
+  $("#shell").hidden = true;
+  $("#auth").hidden = false;
+  const c = $("#authCard");
+  c.innerHTML = `
+    <div class="brand"><i>▲</i><span>Yatra <em>Ventures</em></span></div>
+    <h1>${authMode === "login" ? "Admin sign in" : "Create admin account"}</h1>
+    <p class="sub">Manage holidays, bookings, enquiries and coupons.</p>
+    <div class="seg"><button type="button" data-mode="login" class="${authMode === "login" ? "on" : ""}">Sign in</button><button type="button" data-mode="signup" class="${authMode === "signup" ? "on" : ""}">Create account</button></div>
+    <form id="authForm">
+      <label class="f">Email<input type="email" name="email" required autocomplete="email" placeholder="you@yatraventures.com"></label>
+      <label class="f">Password<input type="password" name="password" required minlength="6" autocomplete="${authMode === "login" ? "current-password" : "new-password"}" placeholder="At least 6 characters"></label>
+      <div id="authMsg">${message ? `<div class="msg err">${esc(message)}</div>` : ""}</div>
+      <button class="btn primary" id="authBtn">${authMode === "login" ? "Sign in" : "Create account"}</button>
+      ${authMode === "login" ? '<button class="btn sm" type="button" id="forgot" style="border:0;color:var(--muted)">Forgot password?</button>' : '<p class="small muted">After creating an account you can claim admin access if no admin exists yet.</p>'}
+    </form>`;
+  c.querySelectorAll("[data-mode]").forEach((b) => b.onclick = () => { authMode = b.dataset.mode; showAuth(); });
+  $("#authForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const btn = $("#authBtn");
+    btn.disabled = true;
+    $("#authMsg").innerHTML = "";
+    try {
+      const email = String(fd.get("email")).trim();
+      const pw = String(fd.get("password"));
+      if (authMode === "login") await signInWithEmailAndPassword(auth, email, pw);
+      else await createUserWithEmailAndPassword(auth, email, pw);
+    } catch (err) {
+      $("#authMsg").innerHTML = `<div class="msg err">${esc(authError(err))}</div>`;
+      btn.disabled = false;
+    }
+  };
+  const fg = $("#forgot");
+  if (fg) fg.onclick = async () => {
+    const email = String(new FormData($("#authForm")).get("email") || "").trim();
+    if (!email) { $("#authMsg").innerHTML = '<div class="msg err">Type your email first.</div>'; return; }
+    try { await sendPasswordResetEmail(auth, email); $("#authMsg").innerHTML = '<div class="msg ok">Reset link sent. Check your inbox.</div>'; }
+    catch (err) { $("#authMsg").innerHTML = `<div class="msg err">${esc(authError(err))}</div>`; }
+  };
+}
+
+function showNoAccess(error) {
+  $("#shell").hidden = true;
+  $("#auth").hidden = false;
+  const denied = error && (error.code === "PERMISSION_DENIED" || /permission/i.test(error.message || ""));
+  $("#authCard").innerHTML = `
+    <div class="brand"><i>▲</i><span>Yatra <em>Ventures</em></span></div>
+    <h1>No admin access yet</h1>
+    <p class="sub">Signed in as <b>${esc(me.email)}</b>.</p>
+    ${denied ? '<div class="msg err" style="margin-bottom:14px">The database refused the request. Publish <b>database.rules.json</b> in Firebase Console → Realtime Database → Rules, then refresh.</div>' : ""}
+    <div class="msg info" style="margin-bottom:14px"><b>First time?</b> If nobody has been made admin yet, claim it now. This works only once, for the first account.</div>
+    <button class="btn primary" id="claim" style="width:100%">Claim admin access</button>
+    <p class="small muted" style="margin:16px 0 6px">Already have an admin? Send them your user ID so they can add you under Settings → Admins:</p>
+    <code class="uid">${esc(me.uid)}</code>
+    <div id="claimMsg" style="margin-top:12px"></div>
+    <button class="btn sm" id="out" style="margin-top:14px;width:100%">Log out</button>`;
+  $("#out").onclick = () => signOut(auth);
+  $("#claim").onclick = async () => {
+    try {
+      await update(ref(db), { [`admins/${me.uid}`]: true, [`adminInfo/${me.uid}`]: { email: me.email, addedAt: Date.now() } });
+      await enterIfAdmin();
+    } catch (e) {
+      $("#claimMsg").innerHTML = `<div class="msg err">An admin already exists (or the rules are not published). Ask an existing admin to add your user ID.</div>`;
+    }
+  };
+}
+
+async function enterIfAdmin() {
+  try {
+    const s = await get(ref(db, `admins/${me.uid}`));
+    if (s.val() === true) enterShell();
+    else showNoAccess();
+  } catch (e) { showNoAccess(e); }
+}
+
+onAuthStateChanged(auth, (u) => {
+  me = u;
+  unsubs.forEach((f) => f()); unsubs = [];
+  if (!u) { Object.keys(D).forEach((k) => delete D[k]); Object.keys(loaded).forEach((k) => delete loaded[k]); showAuth(); return; }
+  enterIfAdmin();
+});
+$("#logoutBtn").onclick = () => signOut(auth);
+
+/* ------------------------------------------------------------------ */
+/*  Shell + routing                                                   */
+/* ------------------------------------------------------------------ */
+const ROUTES = [
+  ["dashboard", "Dashboard", "home"],
+  ["bookings", "Bookings", "book"],
+  ["enquiries", "Enquiries", "chat"],
+  "sep",
+  ["holidays", "Holidays", "mountain"],
+  ["gems", "Hidden gems", "gem"],
+  ["coupons", "Coupons", "tag"],
+  ["reviews", "Reviews", "star"],
+  "sep",
+  ["subscribers", "Subscribers", "mail"],
+  ["settings", "Settings", "gear"],
+];
+let route = "dashboard";
+
+function enterShell() {
+  $("#auth").hidden = true;
+  $("#shell").hidden = false;
+  $("#meMail").textContent = me.email;
+  subscribeAll();
+  route = (location.hash.replace("#/", "") || "dashboard");
+  if (!ROUTES.some((r) => r[0] === route)) route = "dashboard";
+  go(route, true);
+}
+
+function subscribeAll() {
+  unsubs.forEach((f) => f()); unsubs = [];
+  NODES.forEach((n) => {
+    unsubs.push(onValue(ref(db, n), (snap) => {
+      D[n] = snap.val() || {};
+      loaded[n] = true;
+      delete nodeErrors[n];
+      refresh();
+    }, (err) => {
+      nodeErrors[n] = err; loaded[n] = true; D[n] = D[n] || {};
+      refresh();
+    }));
+  });
+}
+
+function renderNav() {
+  const open = list("bookings").filter((b) => b.status === "new").length;
+  const enq = list("requests").filter((r) => r.status === "new").length;
+  $("#nav").innerHTML = ROUTES.map((r) => {
+    if (r === "sep") return '<div class="sep"></div>';
+    const cnt = r[0] === "bookings" ? open : r[0] === "enquiries" ? enq : 0;
+    return `<a href="#/${r[0]}" class="${route === r[0] ? "on" : ""}" data-go="${r[0]}">${svg(r[2])}<span>${r[1]}</span>${cnt ? `<b class="cnt">${cnt}</b>` : ""}</a>`;
+  }).join("");
+}
+
+function go(name, force) {
+  if (!force && name === route) return;
+  route = name;
+  F.q = ""; F.status = "all"; F.type = "all";
+  if (location.hash !== "#/" + name) history.replaceState(null, "", "#/" + name);
+  document.body.classList.remove("nav-open");
+  const V = VIEWS[name];
+  $("#title").textContent = V.title;
+  $("#topActions").innerHTML = V.actions ? V.actions() : "";
+  $("#view").innerHTML = V.shell ? V.shell() : '<div id="list"></div>';
+  refresh();
+  window.scrollTo(0, 0);
+}
+
+function refresh() {
+  if (!me || $("#shell").hidden) return;
+  renderNav();
+  const bad = Object.keys(nodeErrors);
+  $("#banner").innerHTML = bad.length
+    ? `<div class="msg err"><b>Cannot read: ${bad.map(esc).join(", ")}.</b> Publish <code>database.rules.json</code> (Firebase Console → Realtime Database → Rules) and make sure you are an admin.</div>` : "";
+  const ready = NODES.every((n) => loaded[n]);
+  const el = $("#list");
+  // don't wipe a settings form the admin is typing in
+  if (route === "settings" && el.children.length && el.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (!ready) { el.innerHTML = '<div class="loading">Loading…</div>'; return; }
+  el.innerHTML = VIEWS[route].list();
+}
+
+/* ------------------------------------------------------------------ */
+/*  Shared render bits                                                */
+/* ------------------------------------------------------------------ */
+function chips(opts, current, key, counts) {
+  return `<div class="chips">${opts.map(([v, l]) => `<button type="button" class="chip ${current === v ? "on" : ""}" data-chip="${key}" data-v="${esc(v)}">${esc(l)}${counts ? `<b>${counts[v] ?? 0}</b>` : ""}</button>`).join("")}</div>`;
+}
+function searchBox(ph) { return `<input class="search" type="search" data-filter="q" placeholder="${esc(ph)}" value="${esc(F.q)}">`; }
+function statusSelect(kind, id, value, options) {
+  return `<select class="status" data-change="${kind}-status" data-id="${esc(id)}">${options.map((o) => `<option value="${o}" ${o === value ? "selected" : ""}>${o[0].toUpperCase() + o.slice(1)}</option>`).join("")}</select>`;
+}
+const empty = (t, s = "") => `<div class="empty"><b>${t}</b>${s}</div>`;
+const actBtn = (act, id, icon, title, extra = "") => `<button class="icon-btn" type="button" title="${title}" aria-label="${title}" data-act="${act}" data-id="${esc(id)}" ${extra}>${svg(icon, 17)}</button>`;
+function match(obj, fields) {
+  const q = F.q.trim().toLowerCase();
+  return !q || fields.some((f) => String(obj[f] ?? "").toLowerCase().includes(q));
+}
+
+/* ------------------------------------------------------------------ */
+/*  Views                                                             */
+/* ------------------------------------------------------------------ */
+const VIEWS = {};
+
+/* ---- Dashboard ---- */
+VIEWS.dashboard = {
+  title: "Dashboard",
+  list() {
+    const b = list("bookings");
+    const rev = b.filter((x) => ["confirmed", "paid", "completed"].includes(x.status)).reduce((s, x) => s + (x.total || 0), 0);
+    const pipe = b.filter((x) => ["new", "contacted"].includes(x.status)).reduce((s, x) => s + (x.total || 0), 0);
+    const nNew = b.filter((x) => x.status === "new").length;
+    const enqOpen = list("requests").filter((r) => r.status === "new").length;
+    const pk = list("packages"); const cp = list("coupons");
+    // last 14 days
+    const days = [];
+    for (let i = 13; i >= 0; i--) { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i); days.push({ t: d.getTime(), n: 0, l: d.getDate() }); }
+    b.forEach((x) => { const d = days.find((k) => x.createdAt >= k.t && x.createdAt < k.t + 864e5); if (d) d.n++; });
+    const max = Math.max(1, ...days.map((d) => d.n));
+    // top holidays
+    const tally = {};
+    b.filter((x) => x.status !== "cancelled").forEach((x) => arr(x.items).forEach((i) => { tally[i.name] = (tally[i.name] || 0) + (x.travellers || 1); }));
+    const top = Object.entries(tally).sort((a, c) => c[1] - a[1]).slice(0, 5);
+    const topMax = top.length ? top[0][1] : 1;
+    const recent = [...b].sort(byNew).slice(0, 6);
+    return `
+      <div class="stats">
+        <div class="stat hl"><small>Confirmed revenue</small><strong class="mono">${inr(rev)}</strong><span>${inr(pipe)} in pipeline</span></div>
+        <div class="stat"><small>New bookings</small><strong class="mono">${nNew}</strong><span>${b.length} in total</span></div>
+        <div class="stat"><small>Open enquiries</small><strong class="mono">${enqOpen}</strong><span>${list("requests").length} in total</span></div>
+        <div class="stat"><small>Active holidays</small><strong class="mono">${pk.filter((x) => x.active !== false).length}</strong><span>${pk.length} listed</span></div>
+        <div class="stat"><small>Active coupons</small><strong class="mono">${cp.filter((x) => x.active !== false).length}</strong><span>${cp.reduce((s, c) => s + (c.used || 0), 0)} redemptions</span></div>
+        <div class="stat"><small>Subscribers</small><strong class="mono">${list("subscribers").length}</strong><span>newsletter</span></div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h3>Bookings, last 14 days</h3>
+          <div class="bars">${days.map((d) => `<div title="${d.n} booking(s)"><b>${d.n || ""}</b><i class="${d.n ? "" : "zero"}" style="height:${Math.max(3, (d.n / max) * 100)}%"></i><span>${d.l}</span></div>`).join("")}</div>
+        </div>
+        <div class="panel"><h3>Most booked holidays</h3>
+          ${top.length ? `<div class="rank">${top.map(([n, c]) => `<div><span>${esc(n)}</span><b>${c} pax</b><span class="bar"><i style="width:${(c / topMax) * 100}%"></i></span></div>`).join("")}</div>` : '<p class="muted">No bookings yet.</p>'}
+        </div>
+      </div>
+      <div class="panel"><h3><span class="grow">Recent bookings</span><a class="btn sm" href="#/bookings" data-go="bookings">View all</a></h3>
+        ${recent.length ? `<div class="scroll"><table class="stack"><tbody>${recent.map((x) => `<tr><td class="first"><div class="t1">${esc(x.refNo)} · ${esc(x.name)}</div><div class="t2">${arr(x.items).map((i) => esc(i.name)).join(", ")}</div></td><td data-l="Total" class="mono">${inr(x.total)}</td><td data-l="Status"><span class="badge ${esc(x.status)}">${esc(x.status)}</span></td><td data-l="Received" class="muted small">${when(x.createdAt)}</td><td class="acts-td nolabel">${actBtn("view-booking", x.id, "eye", "View")}</td></tr>`).join("")}</tbody></table></div>` : '<p class="muted">Bookings placed on the website will appear here.</p>'}
+      </div>`;
+  },
+};
+
+/* ---- Bookings ---- */
+VIEWS.bookings = {
+  title: "Bookings",
+  actions: () => `<button class="btn" data-act="export-bookings">${svg("dl", 16)}<span class="lbl">Export CSV</span></button>`,
+  shell: () => `<div class="toolbar">${searchBox("Search reference, name, phone, email…")}<div id="chipbar"></div></div><div id="list"></div>`,
+  list() {
+    const all = list("bookings").sort(byNew);
+    const counts = { all: all.length }; BOOKING_STATUS.forEach((s) => counts[s] = all.filter((b) => b.status === s).length);
+    $("#chipbar").innerHTML = chips([["all", "All"], ...BOOKING_STATUS.map((s) => [s, s[0].toUpperCase() + s.slice(1)])], F.status, "status", counts);
+    const rows = all.filter((b) => (F.status === "all" || b.status === F.status) && match(b, ["refNo", "name", "phone", "email", "couponCode"]));
+    if (!rows.length) return `<div class="tablewrap">${empty(all.length ? "No bookings match" : "No bookings yet", all.length ? "Try a different filter." : "When a customer places a booking on the website it shows up here.")}</div>`;
+    return `<div class="tablewrap"><div class="scroll"><table class="stack"><thead><tr><th>Booking</th><th>Customer</th><th>Trip</th><th>Travel</th><th class="right">Amount</th><th>Status</th><th></th></tr></thead><tbody>${rows.map((b) => `
+      <tr>
+        <td class="first"><div class="t1">${esc(b.refNo)}</div><div class="t2">${when(b.createdAt)}</div></td>
+        <td data-l="Customer"><div class="t1">${esc(b.name)}</div><div class="t2">${esc(b.phone)}</div></td>
+        <td data-l="Trip"><div class="t1">${arr(b.items).map((i) => esc(i.name)).join(", ")}</div></td>
+        <td data-l="Travel"><div class="t1">${esc(b.travelDate)}</div><div class="t2">${b.travellers} traveller${b.travellers > 1 ? "s" : ""}</div></td>
+        <td data-l="Amount" class="right mono"><div class="t1">${inr(b.total)}</div>${b.couponCode ? `<div class="t2">${esc(b.couponCode)} −${inr(b.discount)}</div>` : ""}</td>
+        <td data-l="Status">${statusSelect("booking", b.id, b.status, BOOKING_STATUS)}</td>
+        <td class="acts-td nolabel"><div class="acts">${actBtn("view-booking", b.id, "eye", "View details")}${actBtn("del-booking", b.id, "trash", "Delete")}</div></td>
+      </tr>`).join("")}</tbody></table></div></div>`;
+  },
+};
+
+/* ---- Enquiries ---- */
+const enqDetail = (r) => {
+  if (r.type === "flights") return `${esc(r.from)} → ${esc(r.to)} · ${esc(r.date)}${r.returnDate ? ` (return ${esc(r.returnDate)})` : ""} · ${esc(r.travellers || 1)} pax · ${r.tripType === "round" ? "round trip" : "one way"}`;
+  if (r.type === "cabs") return `${esc(r.pickup)} → ${esc(r.drop)} · ${esc(r.date)} ${esc(r.time || "")} · ${esc(r.cabType || "")}`;
+  return esc(r.message || JSON.stringify(r));
+};
+VIEWS.enquiries = {
+  title: "Flight & cab enquiries",
+  shell: () => `<div class="toolbar">${searchBox("Search name, phone, route…")}<div id="chipbar"></div></div><div id="list"></div>`,
+  list() {
+    const all = list("requests").sort(byNew);
+    const counts = { all: all.length, flights: 0, cabs: 0 }; all.forEach((r) => { counts[r.type] = (counts[r.type] || 0) + 1; });
+    $("#chipbar").innerHTML = chips([["all", "All"], ["flights", "Flights"], ["cabs", "Cabs"]], F.type, "type", counts);
+    const rows = all.filter((r) => (F.type === "all" || r.type === F.type) && match(r, ["name", "phone", "from", "to", "pickup", "drop"]));
+    if (!rows.length) return `<div class="tablewrap">${empty(all.length ? "No enquiries match" : "No enquiries yet", "Requests sent from the Flights and Cabs tabs of the website appear here.")}</div>`;
+    return `<div class="tablewrap"><div class="scroll"><table class="stack"><thead><tr><th>Received</th><th>Type</th><th>Customer</th><th>Request</th><th>Status</th><th></th></tr></thead><tbody>${rows.map((r) => `
+      <tr>
+        <td class="first"><div class="t1">${when(r.createdAt)}</div></td>
+        <td data-l="Type"><span class="badge ${esc(r.type)}">${esc(r.type)}</span></td>
+        <td data-l="Customer"><div class="t1">${esc(r.name)}</div><div class="t2"><a href="tel:${esc(digits(r.phone))}">${esc(r.phone)}</a></div></td>
+        <td data-l="Request" style="max-width:340px">${enqDetail(r)}</td>
+        <td data-l="Status">${statusSelect("enquiry", r.id, r.status || "new", ENQ_STATUS)}</td>
+        <td class="acts-td nolabel"><div class="acts"><a class="icon-btn" title="WhatsApp" href="https://wa.me/${esc(digits(r.phone).length === 10 ? "91" + digits(r.phone) : digits(r.phone))}" target="_blank" rel="noopener">${svg("chat", 17)}</a>${actBtn("del-enquiry", r.id, "trash", "Delete")}</div></td>
+      </tr>`).join("")}</tbody></table></div></div>`;
+  },
+};
+
+/* ---- generic entity forms ---- */
+const PKG_FIELDS = [
+  { k: "name", l: "Holiday name", req: 1, full: 1, ph: "Kashmir Valley" },
+  { k: "region", l: "Region / state", req: 1, ph: "Jammu & Kashmir" },
+  { k: "days", l: "Duration", req: 1, ph: "6N / 7D" },
+  { k: "price", l: "Price per person (₹)", t: "number", req: 1, min: 0, ph: "28999" },
+  { k: "originalPrice", l: "Original price (₹)", t: "number", min: 0, hint: "Optional. Shown struck through to display a discount." },
+  { k: "category", l: "Category", req: 1, list: ["mountains", "rivers", "beaches", "heritage", "wildlife", "international", "adventure", "spiritual"], ph: "mountains", hint: "Creates a filter on the website." },
+  { k: "tag", l: "Badge", ph: "Bestseller", hint: "Small label on the card." },
+  { k: "order", l: "Sort order", t: "number", hint: "Lower numbers show first." },
+  { k: "img", l: "Image link (URL)", t: "url", req: 1, full: 1, ph: "https://…", preview: 1, hint: "Paste a direct image link (Unsplash, your website, public cloud link)." },
+  { k: "blurb", l: "Short description", req: 1, full: 1, ph: "Houseboats, meadows and snow-capped peaks." },
+  { k: "details", l: "Full overview", t: "textarea", full: 1, ph: "Longer description shown on the details page." },
+  { k: "itinerary", l: "Itinerary", t: "lines", full: 1, ph: "Day 1: Arrive in Srinagar…\nDay 2: …", hint: "One day per line." },
+  { k: "inclusions", l: "Included", t: "lines", ph: "Breakfast\nCab transfers", hint: "One item per line." },
+  { k: "exclusions", l: "Not included", t: "lines", ph: "Flights\nLunch & dinner", hint: "One item per line." },
+  { k: "trips", l: "Suits these trip types", t: "trips", full: 1 },
+  { k: "lat", l: "Latitude", t: "number", step: "any", hint: "Optional. Needed to show a pin on the map." },
+  { k: "lng", l: "Longitude", t: "number", step: "any" },
+  { k: "active", l: "Visible on website", t: "check", full: 1 },
+];
+const GEM_FIELDS = [
+  { k: "name", l: "Place name", req: 1, ph: "Tirthan Valley" },
+  { k: "region", l: "Region / state", req: 1, ph: "Himachal Pradesh" },
+  { k: "blurb", l: "Description", req: 1, t: "textarea", full: 1 },
+  { k: "season", l: "Best season", ph: "Mar – Jun" },
+  { k: "days", l: "Suggested days", ph: "3–4 days" },
+  { k: "crowd", l: "Crowd level", t: "select", opts: [[1, "1 · Very quiet"], [2, "2 · Quiet"], [3, "3 · Moderate"], [4, "4 · Busy"], [5, "5 · Crowded"]] },
+  { k: "order", l: "Sort order", t: "number" },
+  { k: "img", l: "Image link (URL)", t: "url", req: 1, full: 1, preview: 1, ph: "https://…" },
+  { k: "pos", l: "Image focus", ph: "center 40%", hint: "CSS background-position, e.g. center 30%" },
+  { k: "trips", l: "Suits these trip types", t: "trips", full: 1 },
+  { k: "lat", l: "Latitude", t: "number", step: "any", req: 1 },
+  { k: "lng", l: "Longitude", t: "number", step: "any", req: 1 },
+  { k: "active", l: "Visible on website", t: "check", full: 1 },
+];
+const REVIEW_FIELDS = [
+  { k: "name", l: "Customer name", req: 1 },
+  { k: "trip", l: "Trip", ph: "Kashmir Valley, 6N / 7D" },
+  { k: "rating", l: "Rating", t: "select", opts: [[5, "5 stars"], [4, "4 stars"], [3, "3 stars"], [2, "2 stars"], [1, "1 star"]] },
+  { k: "order", l: "Sort order", t: "number" },
+  { k: "text", l: "Review", t: "textarea", req: 1, full: 1 },
+  { k: "active", l: "Visible on website", t: "check", full: 1 },
+];
+const COUPON_FIELDS = [
+  { k: "code", l: "Coupon code", req: 1, ph: "SUMMER10", hint: "Letters, numbers, - and _ only. Cannot be changed later." },
+  { k: "title", l: "Offer title (shown on website)", req: 1, ph: "10% off on holiday packages" },
+  { k: "text", l: "Description (shown on website)", t: "textarea", full: 1, ph: "Save 10% on bookings above ₹15,000." },
+  { k: "type", l: "Discount type", t: "select", opts: [["percent", "Percentage (%)"], ["flat", "Flat amount (₹)"]] },
+  { k: "value", l: "Discount value", t: "number", req: 1, min: 0, step: "any", hint: "10 = 10% or ₹10 depending on type." },
+  { k: "maxDiscount", l: "Maximum discount (₹)", t: "number", min: 0, hint: "Percentage coupons only. Leave empty for no cap." },
+  { k: "minAmount", l: "Minimum booking amount (₹)", t: "number", min: 0, hint: "Before tax. 0 = no minimum." },
+  { k: "startsAt", l: "Valid from", t: "date" },
+  { k: "expiresAt", l: "Valid until", t: "date" },
+  { k: "usageLimit", l: "Total usage limit", t: "number", min: 0, hint: "0 or empty = unlimited." },
+  { k: "active", l: "Active (customers can use it)", t: "check" },
+  { k: "showOnSite", l: "Show in website “Offers” section", t: "check" },
+];
+
+function fieldHTML(f, v) {
+  const id = "f_" + f.k;
+  const req = f.req ? ' <span class="req">*</span>' : "";
+  const hint = f.hint ? `<span class="hint">${esc(f.hint)}</span>` : "";
+  const cls = "f" + (f.full ? " full" : "");
+  if (f.t === "check") return `<label class="check ${f.full ? "full" : ""}" style="padding:6px 0"><input type="checkbox" name="${f.k}" ${v ? "checked" : ""}> ${esc(f.l)}</label>`;
+  if (f.t === "trips") {
+    const cur = arr(v);
+    return `<div class="${cls}" style="display:flex;flex-direction:column;gap:5px"><span style="font-size:12px;font-weight:500;color:var(--muted)">${esc(f.l)}</span><div class="trips">${TRIPS.map(([k, l]) => `<label class="check"><input type="checkbox" name="trips" value="${k}" ${cur.includes(k) ? "checked" : ""}> ${l}</label>`).join("")}</div></div>`;
+  }
+  let input;
+  if (f.t === "textarea") input = `<textarea id="${id}" name="${f.k}" ${f.req ? "required" : ""} placeholder="${esc(f.ph || "")}">${esc(v)}</textarea>`;
+  else if (f.t === "lines") input = `<textarea id="${id}" name="${f.k}" rows="5" placeholder="${esc(f.ph || "")}">${esc(arr(v).join("\n"))}</textarea>`;
+  else if (f.t === "select") input = `<select id="${id}" name="${f.k}">${f.opts.map(([o, l]) => `<option value="${esc(o)}" ${String(o) === String(v) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+  else input = `<input id="${id}" name="${f.k}" type="${f.t || "text"}" ${f.req ? "required" : ""} ${f.min != null ? `min="${f.min}"` : ""} ${f.step ? `step="${f.step}"` : ""} ${f.list ? `list="dl_${f.k}"` : ""} placeholder="${esc(f.ph || "")}" value="${esc(v ?? "")}" ${f.locked ? "readonly" : ""} ${f.t === "url" ? 'inputmode="url"' : ""}>${f.list ? `<datalist id="dl_${f.k}">${f.list.map((o) => `<option value="${o}">`).join("")}</datalist>` : ""}`;
+  const prev = f.preview ? `<div class="imgprev" id="prev_${f.k}" style="${v ? `background-image:url('${esc(v)}')` : ""}">${v ? "" : "Image preview"}</div>` : "";
+  return `<label class="${cls}">${esc(f.l)}${req}${input}${hint}${prev}</label>`;
+}
+function readForm(form, fields) {
+  const fd = new FormData(form);
+  const out = {};
+  fields.forEach((f) => {
+    if (f.t === "check") out[f.k] = form.elements[f.k].checked;
+    else if (f.t === "trips") out.trips = fd.getAll("trips");
+    else if (f.t === "lines") out[f.k] = String(fd.get(f.k) || "").split("\n").map((s) => s.trim()).filter(Boolean);
+    else if (f.t === "number") { const raw = String(fd.get(f.k) ?? "").trim(); out[f.k] = raw === "" ? null : Number(raw); }
+    else if (f.t === "select") { const raw = fd.get(f.k); out[f.k] = /^\d+$/.test(raw) ? Number(raw) : raw; }
+    else out[f.k] = String(fd.get(f.k) ?? "").trim();
+  });
+  return out;
+}
+
+function openModal({ title, body, footer, small = false, onMount }) {
+  const root = $("#modalRoot");
+  root.innerHTML = `<div class="overlay" id="ov"><div class="modal ${small ? "sm" : ""}" role="dialog" aria-modal="true"><header><h2>${esc(title)}</h2><button class="icon-btn" type="button" data-act="close-modal" aria-label="Close">${svg("x", 20)}</button></header><div class="body">${body}</div>${footer ? `<footer>${footer}</footer>` : ""}</div></div>`;
+  $("#ov").addEventListener("mousedown", (e) => { if (e.target.id === "ov") closeModal(); });
+  document.body.style.overflow = "hidden";
+  if (onMount) onMount(root);
+}
+function closeModal() { $("#modalRoot").innerHTML = ""; document.body.style.overflow = ""; }
+function confirmBox(title, text, okLabel = "Delete") {
+  return new Promise((resolve) => {
+    openModal({
+      title, small: true, body: `<p>${text}</p>`,
+      footer: `<button class="btn" id="cNo" type="button">Cancel</button><button class="btn danger" id="cYes" type="button">${okLabel}</button>`,
+      onMount: () => { $("#cNo").onclick = () => { closeModal(); resolve(false); }; $("#cYes").onclick = () => { closeModal(); resolve(true); }; },
+    });
+  });
+}
+
+/* ---- entity CRUD (holidays / gems / reviews) ---- */
+const ENT = {
+  holidays: { node: "packages", label: "holiday", fields: PKG_FIELDS, blank: () => ({ active: true, trips: [], category: "mountains", order: nextOrder("packages") }) },
+  gems: { node: "gems", label: "hidden gem", fields: GEM_FIELDS, blank: () => ({ active: true, trips: [], crowd: 2, pos: "center", order: nextOrder("gems") }) },
+  reviews: { node: "testimonials", label: "review", fields: REVIEW_FIELDS, blank: () => ({ active: true, rating: 5, order: nextOrder("testimonials") }) },
+};
+function nextOrder(node) { return list(node).reduce((m, x) => Math.max(m, Number(x.order) || 0), 0) + 1; }
+
+function openEntity(kind, id, preset) {
+  const E = ENT[kind];
+  const existing = id ? (D[E.node] || {})[id] : null;
+  const vals = preset || existing || E.blank();
+  openModal({
+    title: (id ? "Edit " : "Add ") + E.label,
+    body: `<form id="entForm" class="formgrid">${E.fields.map((f) => fieldHTML(f, f.k === "active" ? vals.active !== false : vals[f.k])).join("")}</form>`,
+    footer: `<button class="btn" type="button" data-act="close-modal">Cancel</button><button class="btn primary" type="submit" form="entForm" id="saveBtn">${id ? "Save changes" : "Add " + E.label}</button>`,
+    onMount: () => {
+      const img = $("#f_img");
+      if (img) img.addEventListener("input", () => { const p = $("#prev_img"); p.style.backgroundImage = img.value ? `url('${img.value.replace(/'/g, "%27")}')` : ""; p.textContent = img.value ? "" : "Image preview"; });
+      $("#entForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const out = readForm(e.target, E.fields);
+        const btn = $("#saveBtn"); btn.disabled = true;
+        try {
+          const key = id || push(ref(db, E.node)).key;
+          const old = existing || {};
+          if (out.order == null) out.order = old.order ?? nextOrder(E.node);
+          const rec = clean({ ...old, ...out, createdAt: old.createdAt || Date.now(), updatedAt: Date.now() });
+          // fields cleared in the form must be removed, not kept from `old`
+          E.fields.forEach((f) => { if (out[f.k] === null || out[f.k] === "" || (Array.isArray(out[f.k]) && !out[f.k].length)) delete rec[f.k]; });
+          await update(ref(db), { [`${E.node}/${key}`]: rec, "meta/seeded": true });
+          closeModal(); toast(id ? "Saved" : "Added");
+        } catch (err) { fail(err); btn.disabled = false; }
+      };
+    },
+  });
+}
+async function toggleActive(kind, id) {
+  const E = ENT[kind]; const cur = (D[E.node] || {})[id]; if (!cur) return;
+  try { await update(ref(db), { [`${E.node}/${id}/active`]: cur.active === false, "meta/seeded": true }); } catch (e) { fail(e); }
+}
+async function deleteEntity(kind, id) {
+  const E = ENT[kind]; const cur = (D[E.node] || {})[id]; if (!cur) return;
+  if (!(await confirmBox(`Delete ${E.label}?`, `<b>${esc(cur.name || "This item")}</b> will be removed from the website permanently.`))) return;
+  try { await update(ref(db), { [`${E.node}/${id}`]: null, "meta/seeded": true }); toast("Deleted"); } catch (e) { fail(e); }
+}
+const switchBtn = (kind, id, on) => `<button type="button" class="switch ${on ? "on" : ""}" data-act="toggle" data-kind="${kind}" data-id="${esc(id)}" role="switch" aria-checked="${on}" aria-label="Visible on website"></button>`;
+
+/* ---- Holidays ---- */
+VIEWS.holidays = {
+  title: "Holidays & trips",
+  actions: () => `<button class="btn primary" data-act="add" data-kind="holidays">${svg("plus", 16)}<span class="lbl">Add holiday</span></button>`,
+  shell: () => `<div class="toolbar">${searchBox("Search holidays…")}</div><div id="list"></div>`,
+  list() {
+    const bookings = list("bookings").filter((b) => b.status !== "cancelled");
+    const rows = list("packages").sort(byOrder).filter((p) => match(p, ["name", "region", "category", "tag"]));
+    if (!rows.length) return `<div class="tablewrap">${empty("No holidays yet", 'Click “Add holiday”, or load the sample holidays from Settings.')}</div>`;
+    return `<div class="tablewrap"><div class="scroll"><table class="stack"><thead><tr><th>Holiday</th><th>Duration</th><th class="right">Price</th><th>Category</th><th>Bookings</th><th>Visible</th><th></th></tr></thead><tbody>${rows.map((p) => {
+      const n = bookings.filter((b) => arr(b.items).some((i) => i.id === p.id)).length;
+      return `<tr>
+        <td class="first"><div class="cellflex"><div class="thumb" style="background-image:url('${esc(p.img)}')"></div><div><div class="t1">${esc(p.name)}</div><div class="t2">${esc(p.region)}${p.tag ? ` · ${esc(p.tag)}` : ""}</div></div></div></td>
+        <td data-l="Duration">${esc(p.days)}</td>
+        <td data-l="Price" class="right mono"><div class="t1">${inr(p.price)}</div>${p.originalPrice ? `<div class="t2"><s>${inr(p.originalPrice)}</s></div>` : ""}</td>
+        <td data-l="Category"><span class="badge">${esc(p.category)}</span></td>
+        <td data-l="Bookings">${n}</td>
+        <td data-l="Visible">${switchBtn("holidays", p.id, p.active !== false)}</td>
+        <td class="acts-td nolabel"><div class="acts">${actBtn("edit", p.id, "edit", "Edit", 'data-kind="holidays"')}${actBtn("dup", p.id, "copy", "Duplicate", 'data-kind="holidays"')}${actBtn("del", p.id, "trash", "Delete", 'data-kind="holidays"')}</div></td>
+      </tr>`;
+    }).join("")}</tbody></table></div></div>`;
+  },
+};
+
+/* ---- Gems ---- */
+const CROWD = ["", "Very quiet", "Quiet", "Moderate", "Busy", "Crowded"];
+VIEWS.gems = {
+  title: "Hidden gems",
+  actions: () => `<button class="btn primary" data-act="add" data-kind="gems">${svg("plus", 16)}<span class="lbl">Add place</span></button>`,
+  shell: () => `<div class="toolbar">${searchBox("Search places…")}</div><div id="list"></div>`,
+  list() {
+    const rows = list("gems").sort(byOrder).filter((p) => match(p, ["name", "region", "blurb"]));
+    if (!rows.length) return `<div class="tablewrap">${empty("No hidden gems yet", "Click “Add place” to list a quiet destination.")}</div>`;
+    return `<div class="tablewrap"><div class="scroll"><table class="stack"><thead><tr><th>Place</th><th>Best season</th><th>Crowd</th><th>Visible</th><th></th></tr></thead><tbody>${rows.map((p) => `<tr>
+      <td class="first"><div class="cellflex"><div class="thumb" style="background-image:url('${esc(p.img)}')"></div><div><div class="t1">${esc(p.name)}</div><div class="t2">${esc(p.region)}</div></div></div></td>
+      <td data-l="Best season">${esc(p.season || "–")}<div class="t2">${esc(p.days || "")}</div></td>
+      <td data-l="Crowd">${esc(CROWD[p.crowd] || "–")}</td>
+      <td data-l="Visible">${switchBtn("gems", p.id, p.active !== false)}</td>
+      <td class="acts-td nolabel"><div class="acts">${actBtn("edit", p.id, "edit", "Edit", 'data-kind="gems"')}${actBtn("del", p.id, "trash", "Delete", 'data-kind="gems"')}</div></td>
+    </tr>`).join("")}</tbody></table></div></div>`;
+  },
+};
+
+/* ---- Reviews ---- */
+VIEWS.reviews = {
+  title: "Customer reviews",
+  actions: () => `<button class="btn primary" data-act="add" data-kind="reviews">${svg("plus", 16)}<span class="lbl">Add review</span></button>`,
+  shell: () => `<div class="toolbar">${searchBox("Search reviews…")}</div><div id="list"></div>`,
+  list() {
+    const rows = list("testimonials").sort(byOrder).filter((p) => match(p, ["name", "trip", "text"]));
+    if (!rows.length) return `<div class="tablewrap">${empty("No reviews yet", "Add traveller stories to show on the website.")}</div>`;
+    return `<div class="tablewrap"><div class="scroll"><table class="stack"><thead><tr><th>Customer</th><th>Review</th><th>Rating</th><th>Visible</th><th></th></tr></thead><tbody>${rows.map((p) => `<tr>
+      <td class="first"><div class="t1">${esc(p.name)}</div><div class="t2">${esc(p.trip || "")}</div></td>
+      <td data-l="Review" style="max-width:420px">${esc(p.text)}</td>
+      <td data-l="Rating">${"★".repeat(Math.min(5, Number(p.rating) || 5))}</td>
+      <td data-l="Visible">${switchBtn("reviews", p.id, p.active !== false)}</td>
+      <td class="acts-td nolabel"><div class="acts">${actBtn("edit", p.id, "edit", "Edit", 'data-kind="reviews"')}${actBtn("del", p.id, "trash", "Delete", 'data-kind="reviews"')}</div></td>
+    </tr>`).join("")}</tbody></table></div></div>`;
+  },
+};
+
+/* ---- Coupons ---- */
+const today = () => new Date().toISOString().slice(0, 10);
+function couponState(c) {
+  if (c.active === false) return ["off", "Inactive"];
+  if (c.expiresAt && today() > c.expiresAt) return ["off", "Expired"];
+  if (c.startsAt && today() < c.startsAt) return ["new", "Scheduled"];
+  if (c.usageLimit && (c.used || 0) >= c.usageLimit) return ["off", "Used up"];
+  return ["on", "Live"];
+}
+VIEWS.coupons = {
+  title: "Coupon codes",
+  actions: () => `<button class="btn primary" data-act="add-coupon">${svg("plus", 16)}<span class="lbl">New coupon</span></button>`,
+  shell: () => `<div class="toolbar">${searchBox("Search coupons…")}</div><div id="list"></div>`,
+  list() {
+    const rows = list("coupons").sort(byNew).filter((c) => match(c, ["code", "title"]));
+    if (!rows.length) return `<div class="tablewrap">${empty("No coupons yet", "Create a code customers can apply at checkout.")}</div>`;
+    return `<div class="tablewrap"><div class="scroll"><table class="stack"><thead><tr><th>Code</th><th>Discount</th><th>Rules</th><th>Validity</th><th>Used</th><th>Status</th><th>Active</th><th></th></tr></thead><tbody>${rows.map((c) => {
+      const [cls, lbl] = couponState(c);
+      return `<tr>
+        <td class="first"><div class="t1" style="letter-spacing:.08em">${esc(c.id)}</div><div class="t2">${esc(c.title || "")}${c.showOnSite ? " · on website" : ""}</div></td>
+        <td data-l="Discount" class="mono">${c.type === "flat" ? inr(c.value) : esc(c.value) + "%"}${c.type !== "flat" && c.maxDiscount ? `<div class="t2">max ${inr(c.maxDiscount)}</div>` : ""}</td>
+        <td data-l="Rules">${c.minAmount ? `Min ${inr(c.minAmount)}` : "No minimum"}</td>
+        <td data-l="Validity" class="small">${esc(c.startsAt || "any time")} → ${esc(c.expiresAt || "no expiry")}</td>
+        <td data-l="Used" class="mono">${c.used || 0}${c.usageLimit ? ` / ${c.usageLimit}` : ""}</td>
+        <td data-l="Status"><span class="badge ${cls}">${lbl}</span></td>
+        <td data-l="Active">${switchBtn("coupons", c.id, c.active !== false)}</td>
+        <td class="acts-td nolabel"><div class="acts">${actBtn("edit-coupon", c.id, "edit", "Edit")}${actBtn("del-coupon", c.id, "trash", "Delete")}</div></td>
+      </tr>`;
+    }).join("")}</tbody></table></div></div>`;
+  },
+};
+function openCoupon(id) {
+  const old = id ? (D.coupons || {})[id] : null;
+  const vals = old ? { ...old, code: id } : { active: true, showOnSite: true, type: "percent", minAmount: 0 };
+  const fields = COUPON_FIELDS.map((f) => (f.k === "code" && id ? { ...f, locked: true } : f));
+  openModal({
+    title: id ? "Edit coupon" : "New coupon",
+    body: `<form id="cpForm" class="formgrid">${fields.map((f) => fieldHTML(f, vals[f.k])).join("")}</form>${id ? `<p class="small muted" style="margin-top:12px">Used ${old.used || 0} time(s) so far.</p>` : ""}`,
+    footer: `<button class="btn" type="button" data-act="close-modal">Cancel</button><button class="btn primary" type="submit" form="cpForm" id="saveBtn">${id ? "Save changes" : "Create coupon"}</button>`,
+    onMount: () => {
+      if (!id) $("#f_code").addEventListener("input", (e) => { e.target.value = cleanCode(e.target.value); });
+      $("#cpForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const o = readForm(e.target, COUPON_FIELDS);
+        const code = id || cleanCode(o.code);
+        if (!code) return toast("Enter a valid code", "err");
+        if (!id && (D.coupons || {})[code]) return toast("That code already exists", "err");
+        if (o.type === "percent" && o.value > 100) return toast("Percentage cannot exceed 100", "err");
+        if (o.startsAt && o.expiresAt && o.expiresAt < o.startsAt) return toast("Expiry is before the start date", "err");
+        const btn = $("#saveBtn"); btn.disabled = true;
+        try {
+          const rec = clean({
+            code, title: o.title, text: o.text || "", type: o.type, value: o.value,
+            maxDiscount: o.type === "percent" && o.maxDiscount ? o.maxDiscount : null,
+            minAmount: o.minAmount || 0, startsAt: o.startsAt || null, expiresAt: o.expiresAt || null,
+            usageLimit: o.usageLimit || 0, active: o.active, showOnSite: o.showOnSite,
+            used: old ? old.used || 0 : 0, createdAt: old ? old.createdAt || Date.now() : Date.now(), updatedAt: Date.now(),
+          });
+          await update(ref(db), { [`coupons/${code}`]: rec, [`offers/${code}`]: publicOffer(rec) });
+          closeModal(); toast(id ? "Coupon saved" : "Coupon created");
+        } catch (err) { fail(err); btn.disabled = false; }
+      };
+    },
+  });
+}
+const publicOffer = (c) => (c.active && c.showOnSite)
+  ? clean({ code: c.code, title: c.title, text: c.text || "", type: c.type, value: c.value, expiresAt: c.expiresAt || null, active: true, showOnSite: true })
+  : null;
+
+/* ---- Subscribers ---- */
+VIEWS.subscribers = {
+  title: "Newsletter subscribers",
+  actions: () => `<button class="btn" data-act="export-subs">${svg("dl", 16)}<span class="lbl">Export CSV</span></button>`,
+  shell: () => `<div class="toolbar">${searchBox("Search email…")}</div><div id="list"></div>`,
+  list() {
+    const rows = list("subscribers").sort(byNew).filter((s) => match(s, ["email"]));
+    if (!rows.length) return `<div class="tablewrap">${empty("No subscribers yet", "Emails from the website newsletter box appear here.")}</div>`;
+    return `<div class="tablewrap"><div class="scroll"><table class="stack"><thead><tr><th>Email</th><th>Subscribed</th><th></th></tr></thead><tbody>${rows.map((s) => `<tr><td class="first"><div class="t1">${esc(s.email)}</div></td><td data-l="Subscribed">${when(s.createdAt)}</td><td class="acts-td nolabel"><div class="acts">${actBtn("del-sub", s.id, "trash", "Delete")}</div></td></tr>`).join("")}</tbody></table></div></div>`;
+  },
+};
+
+/* ---- Settings ---- */
+VIEWS.settings = {
+  title: "Settings",
+  list() {
+    const s = D.settings || {};
+    const admins = Object.keys(D.admins || {}).filter((k) => D.admins[k] === true);
+    return `
+      <div class="grid2" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)">
+        <div class="panel"><h3>Website details</h3>
+          <form id="setForm" class="formgrid">
+            <label class="f">Contact email<input name="email" type="email" value="${esc(s.email || "")}" placeholder="hello@yourdomain.com"></label>
+            <label class="f">Contact phone<input name="phone" value="${esc(s.phone || "")}" placeholder="+91 98765 43210"></label>
+            <label class="f">Taxes &amp; fees (%)<input name="taxPercent" type="number" min="0" max="100" step="0.01" value="${esc(s.taxPercent ?? 5)}"><span class="hint">Added at checkout after discounts.</span></label>
+            <label class="f">Address (optional)<input name="address" value="${esc(s.address || "")}" placeholder="City, State"></label>
+            <div class="full"><button class="btn primary" id="setSave">Save settings</button></div>
+          </form>
+        </div>
+        <div class="panel"><h3>Sample data</h3>
+          <p class="muted" style="margin-bottom:12px">Copy the demo holidays, hidden gems, coupons and reviews into Firebase so you can edit them here. Existing items are never overwritten.</p>
+          <button class="btn gold" data-act="seed">Load sample data</button>
+        </div>
+      </div>
+      <div class="panel"><h3><span class="grow">Admins</span><button class="btn sm" data-act="add-admin">${svg("plus", 14)} Add admin</button></h3>
+        <div class="scroll"><table class="stack"><thead><tr><th>Account</th><th>User ID</th><th></th></tr></thead><tbody>${admins.map((uid) => {
+          const info = (D.adminInfo || {})[uid] || {};
+          return `<tr><td class="first"><div class="t1">${esc(info.email || "(added by UID)")}${uid === me.uid ? ' <span class="badge on">you</span>' : ""}</div><div class="t2">${info.addedAt ? "Added " + day(info.addedAt) : ""}</div></td><td data-l="User ID" class="small" style="word-break:break-all">${esc(uid)}</td><td class="acts-td nolabel"><div class="acts">${uid === me.uid ? "" : actBtn("del-admin", uid, "trash", "Remove admin")}</div></td></tr>`;
+        }).join("")}</tbody></table></div>
+        <p class="small muted" style="margin-top:10px">To add someone: they sign in on this page once, copy the User ID shown on the “No admin access” screen and send it to you.</p>
+      </div>`;
+  },
+};
+
+/* ------------------------------------------------------------------ */
+/*  Booking detail                                                    */
+/* ------------------------------------------------------------------ */
+function openBooking(id) {
+  const b = (D.bookings || {})[id]; if (!b) return;
+  const wa = digits(b.phone).length === 10 ? "91" + digits(b.phone) : digits(b.phone);
+  openModal({
+    title: `Booking ${b.refNo}`,
+    body: `
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px">${statusSelect("booking", id, b.status, BOOKING_STATUS)}<span class="muted small">Received ${when(b.createdAt)}</span></div>
+      <div class="sec-title" style="margin-top:0">Customer</div>
+      <dl class="kv"><dt>Name</dt><dd>${esc(b.name)}</dd><dt>Phone</dt><dd><a href="tel:${esc(digits(b.phone))}">${esc(b.phone)}</a> · <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a></dd><dt>Email</dt><dd><a href="mailto:${esc(b.email)}">${esc(b.email)}</a></dd><dt>Account</dt><dd>${b.uid ? "Registered user" : "Guest"}</dd></dl>
+      <div class="sec-title">Trip</div>
+      <dl class="kv"><dt>Travel date</dt><dd>${esc(b.travelDate)}</dd><dt>Travellers</dt><dd>${esc(b.travellers)}</dd>${b.notes ? `<dt>Customer notes</dt><dd>${esc(b.notes)}</dd>` : ""}</dl>
+      <div class="lines">${arr(b.items).map((i) => `<div><span>${esc(i.name)} <span class="muted small">${esc(i.days || "")}</span></span><b class="mono">${inr(i.price)} / person</b></div>`).join("")}</div>
+      <div class="sum mono">
+        <div><span>Subtotal</span><span>${inr(b.subtotal)}</span></div>
+        ${b.discount ? `<div><span>Coupon ${esc(b.couponCode)}</span><span>− ${inr(b.discount)}</span></div>` : ""}
+        <div><span>Taxes &amp; fees</span><span>${inr(b.taxes)}</span></div>
+        <div class="tot"><span>Total</span><span>${inr(b.total)}</span></div>
+      </div>
+      <label class="f">Internal note (only admins see this)<textarea id="bkNote" placeholder="Called customer, payment link sent…">${esc(b.adminNote || "")}</textarea></label>`,
+    footer: `<button class="btn danger" type="button" data-act="del-booking" data-id="${esc(id)}">Delete</button><button class="btn" type="button" data-act="close-modal">Close</button><button class="btn primary" type="button" id="noteSave">Save note</button>`,
+    onMount: () => {
+      $("#noteSave").onclick = async () => {
+        try { await update(ref(db), { [`bookings/${id}/adminNote`]: $("#bkNote").value.trim() || null }); toast("Note saved"); } catch (e) { fail(e); }
+      };
+    },
+  });
+}
+async function setBookingStatus(id, status) {
+  const b = (D.bookings || {})[id]; if (!b) return;
+  const up = { [`bookings/${id}/status`]: status, [`bookings/${id}/statusUpdatedAt`]: Date.now() };
+  if (b.uid) up[`userBookings/${b.uid}/${id}/status`] = status;
+  try { await update(ref(db), up); toast(`Marked ${status}`); } catch (e) { fail(e); refresh(); }
+}
+
+/* ------------------------------------------------------------------ */
+/*  CSV export                                                        */
+/* ------------------------------------------------------------------ */
+function downloadCSV(name, rows) {
+  const csv = rows.map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"`).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Seed sample data                                                  */
+/* ------------------------------------------------------------------ */
+async function seedSample() {
+  const S = window.__SEED__ || {};
+  const up = {}; let n = 0;
+  (S.packages || []).forEach((p) => { if (!(D.packages || {})[p.id]) { const { id, ...r } = p; up[`packages/${id}`] = { ...r, createdAt: Date.now() }; n++; } });
+  (S.gems || []).forEach((p) => { if (!(D.gems || {})[p.id]) { const { id, ...r } = p; up[`gems/${id}`] = { ...r, createdAt: Date.now() }; n++; } });
+  (S.testimonials || []).forEach((t, i) => { const id = "sample-review-" + (i + 1); if (!(D.testimonials || {})[id]) { const { id: _x, ...r } = t; up[`testimonials/${id}`] = { ...r, order: i + 1, createdAt: Date.now() }; n++; } });
+  (S.offers || []).forEach((o) => {
+    if (!(D.coupons || {})[o.code]) {
+      const rec = { ...o, used: 0, usageLimit: 0, createdAt: Date.now() };
+      up[`coupons/${o.code}`] = rec; up[`offers/${o.code}`] = publicOffer(rec); n++;
+    }
+  });
+  if (!(D.settings && D.settings.email) && S.settings) up["settings"] = S.settings;
+  up["meta/seeded"] = true;
+  await update(ref(db), clean(up));
+  return n;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Events                                                            */
+/* ------------------------------------------------------------------ */
+document.addEventListener("click", async (e) => {
+  const go_ = e.target.closest("[data-go]");
+  if (go_) { e.preventDefault(); go(go_.dataset.go); return; }
+  const chip = e.target.closest("[data-chip]");
+  if (chip) { F[chip.dataset.chip] = chip.dataset.v; refresh(); return; }
+  const t = e.target.closest("[data-act]");
+  if (!t) return;
+  const { act, id, kind } = t.dataset;
+  try {
+    switch (act) {
+      case "close-modal": closeModal(); break;
+      case "add": openEntity(kind); break;
+      case "edit": openEntity(kind, id); break;
+      case "dup": { const src = (D[ENT[kind].node] || {})[id]; if (src) { const c = { ...src, name: src.name + " (copy)", order: nextOrder(ENT[kind].node) }; openEntity(kind, null, c); } break; }
+      case "del": deleteEntity(kind, id); break;
+      case "toggle":
+        if (kind === "coupons") await toggleCoupon(id); else await toggleActive(kind, id);
+        break;
+      case "add-coupon": openCoupon(); break;
+      case "edit-coupon": openCoupon(id); break;
+      case "del-coupon":
+        if (await confirmBox("Delete coupon?", `Code <b>${esc(id)}</b> will stop working immediately.`)) { await update(ref(db), { [`coupons/${id}`]: null, [`offers/${id}`]: null }); toast("Coupon deleted"); }
+        break;
+      case "view-booking": openBooking(id); break;
+      case "del-booking":
+        if (await confirmBox("Delete booking?", "This permanently removes the booking from the admin list and the customer's account.")) {
+          const b = (D.bookings || {})[id]; const up = { [`bookings/${id}`]: null };
+          if (b && b.uid) up[`userBookings/${b.uid}/${id}`] = null;
+          await update(ref(db), up); closeModal(); toast("Booking deleted");
+        }
+        break;
+      case "del-enquiry":
+        if (await confirmBox("Delete enquiry?", "This cannot be undone.")) { await update(ref(db), { [`requests/${id}`]: null }); toast("Deleted"); }
+        break;
+      case "del-sub": await update(ref(db), { [`subscribers/${id}`]: null }); toast("Removed"); break;
+      case "export-bookings":
+        downloadCSV(`bookings-${today()}.csv`, [["Reference", "Received", "Status", "Name", "Phone", "Email", "Travel date", "Travellers", "Trips", "Subtotal", "Coupon", "Discount", "Taxes", "Total", "Notes"],
+          ...list("bookings").sort(byNew).map((b) => [b.refNo, new Date(b.createdAt).toISOString(), b.status, b.name, b.phone, b.email, b.travelDate, b.travellers, arr(b.items).map((i) => i.name).join("; "), b.subtotal, b.couponCode, b.discount, b.taxes, b.total, b.notes])]);
+        break;
+      case "export-subs":
+        downloadCSV(`subscribers-${today()}.csv`, [["Email", "Subscribed"], ...list("subscribers").sort(byNew).map((s) => [s.email, new Date(s.createdAt).toISOString()])]);
+        break;
+      case "seed": {
+        t.disabled = true;
+        const n = await seedSample();
+        t.disabled = false;
+        toast(n ? `Loaded ${n} sample item(s)` : "Sample data is already loaded");
+        break;
+      }
+      case "add-admin":
+        openModal({
+          title: "Add admin", small: true,
+          body: `<label class="f">User ID<input id="newUid" placeholder="Paste the person's user ID" autocomplete="off"></label><p class="small muted" style="margin-top:10px">They get full access to this portal.</p>`,
+          footer: `<button class="btn" type="button" data-act="close-modal">Cancel</button><button class="btn primary" type="button" id="addAdm">Add admin</button>`,
+          onMount: () => { $("#addAdm").onclick = async () => {
+            const uid = $("#newUid").value.trim();
+            if (!/^[A-Za-z0-9]{20,40}$/.test(uid)) return toast("That does not look like a valid user ID", "err");
+            try { await update(ref(db), { [`admins/${uid}`]: true, [`adminInfo/${uid}`]: { email: "", addedAt: Date.now(), addedBy: me.email } }); closeModal(); toast("Admin added"); } catch (er) { fail(er); }
+          }; },
+        });
+        break;
+      case "del-admin":
+        if (await confirmBox("Remove admin?", "This person will lose access to the portal.", "Remove")) { await update(ref(db), { [`admins/${id}`]: null, [`adminInfo/${id}`]: null }); toast("Admin removed"); }
+        break;
+    }
+  } catch (err) { t.disabled = false; fail(err); }
+});
+
+async function toggleCoupon(id) {
+  const c = (D.coupons || {})[id]; if (!c) return;
+  const next = { ...c, active: c.active === false };
+  await update(ref(db), { [`coupons/${id}/active`]: next.active, [`offers/${id}`]: publicOffer({ ...next, code: id }) });
+}
+
+document.addEventListener("change", (e) => {
+  const s = e.target.closest("[data-change]");
+  if (!s) return;
+  if (s.dataset.change === "booking-status") setBookingStatus(s.dataset.id, s.value);
+  if (s.dataset.change === "enquiry-status") update(ref(db), { [`requests/${s.dataset.id}/status`]: s.value }).then(() => toast("Updated")).catch(fail);
+});
+document.addEventListener("input", (e) => {
+  const f = e.target.closest("[data-filter]");
+  if (f) { F[f.dataset.filter] = f.value; refresh(); }
+});
+document.addEventListener("submit", async (e) => {
+  if (e.target.id !== "setForm") return;
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  try {
+    await update(ref(db, "settings"), clean({
+      email: String(fd.get("email")).trim(), phone: String(fd.get("phone")).trim(),
+      address: String(fd.get("address")).trim() || null, taxPercent: Number(fd.get("taxPercent")) || 0,
+    }));
+    toast("Settings saved");
+  } catch (err) { fail(err); }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#modalRoot").firstChild) closeModal(); });
+$("#burger").onclick = () => document.body.classList.toggle("nav-open");
+$("#scrim").onclick = () => document.body.classList.remove("nav-open");
+window.addEventListener("hashchange", () => { const r = location.hash.replace("#/", ""); if (me && !$("#shell").hidden && VIEWS[r] && r !== route) go(r); });
+</script>
+</body>
+</html>
