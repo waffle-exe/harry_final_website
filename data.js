@@ -103,8 +103,8 @@ export const DEFAULT_SETTINGS = {
 };
 
 export const SERVICES = [
-  { icon: "plane", title: "Flights", text: "Standalone domestic and international flight bookings are coming soon.", tab: "flights", cta: "Search flights" },
-  { icon: "car", title: "Cabs", text: "Standalone airport transfers, outstation trips and local rentals are coming soon.", tab: "cabs", cta: "Book a cab" },
+  { icon: "plane", title: "Flights", text: "Search by departure airport, destination and travel date.", tab: "flights", cta: "Search flights" },
+  { icon: "car", title: "Cabs", text: "Choose pickup and drop-off locations for your journey.", tab: "cabs", cta: "Book a cab" },
   { icon: "mountain", title: "Holidays", text: "Handpicked itineraries with stays, sightseeing and transfers taken care of.", tab: "holidays", cta: "Explore holidays" },
 ];
 

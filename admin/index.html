@@ -243,6 +243,7 @@ window.__SEED__ = {"packages":[{"active":true,"inclusions":["Accommodation on tw
 </script>
 
 <script type="module">
+/* BEGIN STANDALONE FIREBASE */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -265,6 +266,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
+/* END STANDALONE FIREBASE */
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                           */
@@ -980,9 +982,31 @@ function openBooking(id) {
         <div><span>Taxes &amp; fees</span><span>${inr(b.taxes)}</span></div>
         <div class="tot"><span>Total</span><span>${inr(b.total)}</span></div>
       </div>
+      ${b.uid ? `<div class="sec-title">Share trip location with this customer</div>
+      <div class="form-grid">
+        <label class="f">Latitude<input id="tripLat" type="number" step="any" min="-90" max="90" value="${esc(b.location?.lat ?? "")}"></label>
+        <label class="f">Longitude<input id="tripLng" type="number" step="any" min="-180" max="180" value="${esc(b.location?.lng ?? "")}"></label>
+      </div>
+      <button class="btn" type="button" id="publishPoint">Share location</button>
+      <button class="btn" type="button" id="clearPoint">Clear shared location</button>` : ""}
       <label class="f">Internal note (only admins see this)<textarea id="bkNote" placeholder="Called customer, payment link sent…">${esc(b.adminNote || "")}</textarea></label>`,
     footer: `<button class="btn danger" type="button" data-act="del-booking" data-id="${esc(id)}">Delete</button><button class="btn" type="button" data-act="close-modal">Close</button><button class="btn primary" type="button" id="noteSave">Save note</button>`,
     onMount: () => {
+      if (b.uid) {
+        const publish = async (clear) => {
+          const lat = $("#tripLat").valueAsNumber, lng = $("#tripLng").valueAsNumber;
+          if (!clear && (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat)>90 || Math.abs(lng)>180)) {
+            toast("Enter valid latitude and longitude."); return;
+          }
+          const location = clear ? null : {lat,lng,updatedAt:{".sv":"timestamp"}};
+          try {
+            await update(ref(db), {[`bookings/${id}/location`]:location,[`userBookings/${b.uid}/${id}/location`]:location});
+            closeModal(); toast(clear ? "Location cleared" : "Location shared with customer");
+          } catch (err) { fail(err); }
+        };
+        $("#publishPoint").onclick = () => publish(false);
+        $("#clearPoint").onclick = () => publish(true);
+      }
       $("#noteSave").onclick = async () => {
         try { await update(ref(db), { [`bookings/${id}/adminNote`]: $("#bkNote").value.trim() || null }); toast("Note saved"); } catch (e) { fail(e); }
       };

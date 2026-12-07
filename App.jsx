@@ -5,6 +5,7 @@ import { Background, GrassFooter } from "./Scenery.jsx";
 import Preloader from "./Preloader.jsx";
 import Icon from "./Icons.jsx";
 import TravelMap from "./TravelMap.jsx";
+import RouteFields from "./RouteFields.jsx";
 import TripTracker from "./TripTracker.jsx";
 import { Enquiry } from "./ContactPayment.jsx";
 import AIAssistant from "./AIAssistant.jsx";
@@ -56,8 +57,8 @@ function Header({ scrolled, active, setActive, wishCount, cartCount, user, onLog
   const go = (id) => { setActive(id); setOpen(false); };
   const links = [
     ["holidays", "Holidays", "mountain"],
-    ["flights", "Flights · Coming soon", "plane"],
-    ["cabs", "Cabs · Coming soon", "car"],
+    ["flights", "Flights", "plane"],
+    ["cabs", "Cabs", "car"],
   ];
   return (
     <header className={`header ${scrolled ? "scrolled" : ""} ${open ? "open" : ""}`}>
@@ -101,28 +102,36 @@ function Header({ scrolled, active, setActive, wishCount, cartCount, user, onLog
 
 /* ---------- Search (sits on the right of the hero) ---------- */
 function SearchBox({ active, setActive, onSearch, user }) {
+  const [message, setMessage] = useState("");
   const tabs = [["holidays", "Holidays", "mountain"], ["flights", "Flights", "plane"], ["cabs", "Cabs", "car"]];
   return (
     <form
       className="search"
       id="search"
-      key={active}
+      onChange={() => setMessage("")}
       onSubmit={(e) => {
         e.preventDefault();
         const data = Object.fromEntries(new FormData(e.target).entries());
-        if (active === "holidays") onSearch(data);
+        if (active === "holidays") return onSearch(data);
+        const from = data.origin.trim();
+        const to = data.destination.trim();
+        if (!from || !to || from.toLowerCase() === to.toLowerCase()) {
+          setMessage("Enter two different locations to search.");
+          return;
+        }
+        setMessage((active === "flights" ? "Flight" : "Cab") + " bookings from " + from + " to " + to + " are coming soon.");
       }}
     >
       <h2 className="search-title">Plan your trip</h2>
       <div className="tabs">
         {tabs.map(([id, label, icon]) => (
           <button type="button" key={id} className={active === id ? "on" : ""} onClick={() => setActive(id)}>
-            <Icon name={icon} size={15} /> {label}{id !== "holidays" && <small>Coming soon</small>}
+            <Icon name={icon} size={15} /> {label}
           </button>
         ))}
       </div>
 
-      {active !== "holidays" && <p role="status">{active === "flights" ? "Flight" : "Cab"} bookings are coming soon.</p>}
+      {active !== "holidays" && <RouteFields flight={active === "flights"}/>}
       {active === "holidays" && (
         <div className="fields">
           <label className="full">Destination<input name="destination" placeholder="Kashmir, Kerala, Ladakh" /></label>
@@ -141,7 +150,8 @@ function SearchBox({ active, setActive, onSearch, user }) {
         </div>
       )}
 
-      {active === "holidays" && <button className="btn-pill solid search-btn" type="submit"><Icon name="search" size={18} /> Find holidays</button>}
+      <button className="btn-pill solid search-btn" type="submit"><Icon name="search" size={18} /> {active === "holidays" ? "Find holidays" : active === "flights" ? "Search flights" : "Search cabs"}</button>
+      <div role="status" aria-live="polite">{message && <p className="route-notice">{message}</p>}</div>
 
     </form>
   );
@@ -399,7 +409,7 @@ export default function App() {
           </div>
 
           <div className="line l5 hero-search">
-            <SearchBox active={active} setActive={setActive} onSearch={onSearch} user={user} />
+            <SearchBox key={active} active={active} setActive={setActive} onSearch={onSearch} user={user} />
           </div>
 
           <a className="scroll-hint" href="#stats" aria-label="Scroll down"><span /></a>
@@ -422,7 +432,7 @@ export default function App() {
                   <span className="service-icon"><Icon name={s.icon} size={26} /></span>
                   <h3>{s.title}</h3>
                   <p>{s.text}</p>
-                  <button className="link-btn" onClick={() => chooseTab(s.tab)}>{s.tab === "holidays" ? s.cta : "Coming soon"} <Icon name="arrow" size={16} /></button>
+                  <button className="link-btn" onClick={() => chooseTab(s.tab)}>{s.cta} <Icon name="arrow" size={16} /></button>
                 </div>
               </Reveal>
             ))}
@@ -592,8 +602,8 @@ export default function App() {
 
         {/* LIVE TRIP TRACKER */}
         <section className="section" id="tracker">
-          <SectionHead eyebrow="Live trip tracker" title="Follow every trip, step by step" text="See where your cab or flight is, how far it has come and when it will arrive. This is a demo with sample trips." />
-          <Reveal><TripTracker /></Reveal>
+          <SectionHead eyebrow="Live trip tracker" title="Your live map" text="Find your current location or see the latest location shared for your booking." />
+          <Reveal><TripTracker user={user} onLogin={() => setModal("login")}/></Reveal>
         </section>
 
         {/* OFFERS */}
@@ -684,8 +694,8 @@ export default function App() {
           </div>
           <div>
             <h4>Travel</h4>
-            <a href="#top" onClick={() => setActive("flights")}>Flights · Coming soon</a>
-            <a href="#top" onClick={() => setActive("cabs")}>Cabs · Coming soon</a>
+            <a href="#top" onClick={() => setActive("flights")}>Flights</a>
+            <a href="#top" onClick={() => setActive("cabs")}>Cabs</a>
             <a href="#packages">Holidays</a>
             <a href="#trips">Trip types</a>
           </div>

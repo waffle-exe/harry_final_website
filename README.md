@@ -50,7 +50,7 @@ Then run the website: `npm install && npm run dev`.
 - **Coupon usage limits** are enforced in the browser. They stop honest overuse, but a determined visitor could tamper with the counter. For strict enforcement, move booking creation into a Cloud Function.
 - Images are stored as **links** (Firebase Storage now requires a paid plan). Use Unsplash, your own site, or any public image URL.
 - The Firebase web config in the code is meant to be public. Security comes from the database rules above – keep them published.
-- The **live trip tracker** section is still a demo with sample trips.
+- The live map can follow a visitor’s device after permission is granted. For an account booking, open it in Admin → Bookings and share the latest latitude and longitude. The customer’s signed-in map receives updates through Firebase.
 
 ## Files
 ```
@@ -65,10 +65,14 @@ App.jsx, data.js, …     the website
 
 ## Payments and customer care
 
-Holidays opens by default. Standalone flights and cabs show Coming soon. Holiday queries, callbacks and transaction references arrive in Admin → Enquiries. Set the real support email and phone in Admin → Settings to enable direct contact links in chat.
+Holidays opens by default. Flight and cab searches display a Coming soon notice after submission. Holiday queries, callbacks and transaction references arrive in Admin → Enquiries. Set the real support email and phone in Admin → Settings to enable direct contact links in chat.
 
 Checkout creates a booking reference before displaying the supplied UPI QR and mobile app link. The app link includes the total and reference. QR users enter these manually. Check the transfer in your bank records before setting the booking to Paid in Admin → Bookings.
 
 ## Conversational Yatra AI
 
 Yatra answers travel and support questions directly in the browser using the current holiday catalogue. It remembers trip preferences and the last list while the page is open. Customers can select a suggestion, ask for a cheaper option, inspect package details, or request a callback. Firebase continues to store submitted enquiries and bookings.
+
+## Vercel update
+
+Replace the files beside the existing package.json and deploy the same Vite project (npm run build, output dist). The build includes /admin/index.html. The website and admin point to the same Firebase project. Existing Firebase rules support the location updates in bookings and userBookings. The destination map uses OpenStreetMap street tiles and a bundled Natural Earth overview. Browser location requires HTTPS or localhost.

@@ -816,3 +816,7 @@ img, svg, video { max-width: 100%; }
 }
 .ai-panel .msg { white-space: pre-line }
 .ai-panel .ai-suggest { max-height: 22dvh; overflow-y: auto; flex-shrink: 0 }
+.search .route-notice { margin:12px 0 0; border-left:3px solid #e4c68b; padding:8px 12px; background:rgba(0,0,0,.18); overflow-wrap:anywhere }
+.map-warning:not(:empty) { display:block; padding:4px 8px; border-radius:4px; background:#fff; color:#18352e; font:12px/1.4 sans-serif }
+.leaflet-pane svg,.leaflet-container img.leaflet-tile { max-width:none }
+.track-panel select { display:block; max-width:100%; margin-top:6px; padding:8px }

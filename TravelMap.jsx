@@ -1,10 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import L from "leaflet";
-import "leaflet/dist/leaflet.css";
-
-export const TILE = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
-export const ATTR =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+import { createMap } from "./mapBase.js";
 
 /* Interactive map of popular destinations (gold) and hidden gems (green) */
 export default function TravelMap({ places, selectedId, onSelect }) {
@@ -13,18 +9,11 @@ export default function TravelMap({ places, selectedId, onSelect }) {
   const groupRef = useRef(null);
 
   useEffect(() => {
-    const map = L.map(elRef.current, { scrollWheelZoom: false, minZoom: 3 }).setView([22.5, 80], 5);
-    L.tileLayer(TILE, { attribution: ATTR, subdomains: "abcd", maxZoom: 18 }).addTo(map);
+    const map = createMap(elRef.current);
     groupRef.current = L.layerGroup().addTo(map);
-    // scroll-zoom only after the visitor clicks the map, so page scrolling is never blocked
-    map.on("click", () => map.scrollWheelZoom.enable());
-    map.on("mouseout", () => map.scrollWheelZoom.disable());
     mapRef.current = map;
-    const t = setTimeout(() => map.invalidateSize(), 400);
-    return () => {
-      clearTimeout(t);
-      map.remove();
-    };
+    return () => { map.remove(); };
+
   }, []);
 
   useEffect(() => {
@@ -38,9 +27,11 @@ export default function TravelMap({ places, selectedId, onSelect }) {
         iconSize: [26, 26],
         iconAnchor: [13, 13],
       });
+      const tooltip = document.createElement("span");
+      tooltip.textContent = p.name;
       L.marker([p.lat, p.lng], { icon, title: p.name, riseOnHover: true })
         .on("click", () => onSelect(p.id))
-        .bindTooltip(p.name, { direction: "top", offset: [0, -10] })
+        .bindTooltip(tooltip, { direction: "top", offset: [0, -10] })
         .addTo(group);
     });
   }, [places, selectedId, onSelect]);
