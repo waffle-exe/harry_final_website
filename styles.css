@@ -797,3 +797,22 @@ img, svg, video { max-width: 100%; }
 .drawer-body { min-height: 0; overscroll-behavior: contain; }
 .ai-form input { min-width: 0; }
 .ai-form button { flex: 0 0 44px; }
+.payment-box { padding: 16px; margin: 14px 0; border: 1px solid #cad9d1; border-radius: 14px; text-align: center; overflow-wrap: anywhere }
+.payment-box img { width: min(190px, 85%); height: auto; margin: 12px auto; display: block }
+.payment-box p, .enquiry p { margin: 10px 0 }
+.payment-box .link-btn, .drawer .block + .block { margin-top: 12px }
+.ai-contact { display: flex; flex-wrap: wrap; gap: 12px; align-items: center }
+.ai-body { min-height: 0; overscroll-behavior: contain }
+.ai-panel .ai-note { flex-shrink: 0; align-self: center; margin: 4px auto 8px }
+.search .tabs button { flex-wrap: wrap }
+.search .tabs small { flex-basis: 100%; font-size: .66rem; text-transform: none; letter-spacing: normal }
+@media(max-width: 700px) {
+  .hero-search,.fields label,.dform label,.map-panel,.coupon-row input,.hero-inner { min-width:0; max-width:100% }
+  .enquiry input,.enquiry textarea,.fields input,.dform input,.ai-form input { font-size:16px; max-width:100% }
+  .ai-panel { max-height:100dvh; padding-bottom:env(safe-area-inset-bottom) }
+  .search .tabs { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)) }
+  .search .tabs button { min-width:0; padding-inline:4px }
+  .msg,.f-line,.li-info { overflow-wrap:anywhere }
+}
+.ai-panel .msg { white-space: pre-line }
+.ai-panel .ai-suggest { max-height: 22dvh; overflow-y: auto; flex-shrink: 0 }

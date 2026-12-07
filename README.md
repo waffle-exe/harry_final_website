@@ -4,7 +4,7 @@ Two parts, one Firebase project (`yatraventures`, Realtime Database + Email/Pass
 
 | Part | What it is | How to open |
 |---|---|---|
-| **Website** | React + Vite site. Reads holidays, hidden gems, offers, reviews and contact details live from Firebase. Customers can sign up, book, use coupons and send flight/cab enquiries. | `npm install` then `npm run dev` |
+| **Website** | React + Vite site. Reads holidays, hidden gems, offers, reviews and contact details live from Firebase. Customers can sign up, book, use coupons and pay by UPI or send holiday queries. | `npm install` then `npm run dev` |
 | **Admin portal** | One static file: `admin/index.html`. Manage everything below. | Serve the `admin` folder (see step 3) |
 
 ## One-time Firebase setup (5 minutes)
@@ -27,7 +27,7 @@ Then run the website: `npm install && npm run dev`.
 
 - **Dashboard** – confirmed revenue, pipeline, new bookings, 14-day booking chart, most-booked holidays.
 - **Bookings** – every booking from the website; change status (new → contacted → confirmed → paid → completed / cancelled), the customer sees the status in *My bookings*; internal notes, WhatsApp/call links, search, filters, CSV export.
-- **Enquiries** – flight and cab requests from the search box, with call/WhatsApp links and status.
+- **Enquiries** – holiday queries, callback requests and earlier flight/cab enquiries, with call/WhatsApp links and status.
 - **Holidays** – add/edit/duplicate/delete trips: name, region, duration, price, struck-through original price, category (creates a website filter), badge, image link, short + full description, day-by-day itinerary, inclusions/exclusions, trip types, map location, sort order, show/hide.
 - **Hidden gems** – same for the quiet destinations (crowd level, best season, map pin).
 - **Coupons** – code, % or flat discount, max discount, minimum booking amount, start/expiry dates, total usage limit, on/off, and whether to show it in the website's Offers section. Usage counts update automatically when customers book.
@@ -39,21 +39,18 @@ Then run the website: `npm install && npm run dev`.
 
 - Packages, gems, offers, reviews and contact details come from Firebase (the sample data shows only until the admin saves something).
 - New package **details** pop-up (itinerary, inclusions, price).
-- **Checkout** is a real booking form: traveller details, date, travellers, coupon code, tax, then *Place booking request* (saved to Firebase, appears in the admin portal).
+- **Checkout** is a real booking form: traveller details, date, travellers, coupon code, tax, then *Continue to online payment* (saved to Firebase, appears in the admin portal).
 - **Coupons** are validated against Firebase: expiry, minimum amount, usage limit, percentage cap.
 - Real **login / sign up / forgot password** (Firebase Auth) and a **My bookings** drawer.
-- **Flights and Cabs** search forms now send an enquiry (name + phone) instead of "Coming soon". The **Holidays** search filters the packages.
 - Newsletter box saves to Firebase.
 - **Responsive**: phones (320px+), tablets, laptops and large screens – mobile menu, one-column forms, full-screen assistant, scrollable drawers, no sideways scrolling.
 
 ## Good to know
 
-- **No payment gateway.** Bookings are *requests*: your team confirms and collects payment. Adding Razorpay/Stripe needs a small server (or Cloud Function) – tell me if you want it.
 - **Coupon usage limits** are enforced in the browser. They stop honest overuse, but a determined visitor could tamper with the counter. For strict enforcement, move booking creation into a Cloud Function.
 - Images are stored as **links** (Firebase Storage now requires a paid plan). Use Unsplash, your own site, or any public image URL.
 - The Firebase web config in the code is meant to be public. Security comes from the database rules above – keep them published.
 - The **live trip tracker** section is still a demo with sample trips.
-- Flights and cabs are enquiries, not live inventory/pricing.
 
 ## Files
 ```
@@ -64,3 +61,14 @@ store.js                live data hooks, coupons, booking
 Panels.jsx, ui.jsx      login, checkout, details, bookings UI
 App.jsx, data.js, …     the website
 ```
+
+
+## Payments and customer care
+
+Holidays opens by default. Standalone flights and cabs show Coming soon. Holiday queries, callbacks and transaction references arrive in Admin → Enquiries. Set the real support email and phone in Admin → Settings to enable direct contact links in chat.
+
+Checkout creates a booking reference before displaying the supplied UPI QR and mobile app link. The app link includes the total and reference. QR users enter these manually. Check the transfer in your bank records before setting the booking to Paid in Admin → Bookings.
+
+## Conversational Yatra AI
+
+Yatra answers travel and support questions directly in the browser using the current holiday catalogue. It remembers trip preferences and the last list while the page is open. Customers can select a suggestion, ask for a cheaper option, inspect package details, or request a callback. Firebase continues to store submitted enquiries and bookings.

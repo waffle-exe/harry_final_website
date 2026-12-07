@@ -4,6 +4,7 @@ import {
 } from "firebase/auth";
 import { auth } from "./firebase.js";
 import { Drawer, Modal, inr } from "./ui.jsx";
+import { Payment } from "./ContactPayment.jsx";
 import Icon from "./Icons.jsx";
 import {
   calcTotals, couponProblem, displayName, fetchCoupon, placeBooking, useMyBookings,
@@ -106,7 +107,7 @@ export function NoticeModal({ icon = "check", title, text, onClose, children }) 
 }
 
 /* ---------- package details ---------- */
-export function PackageModal({ pkg, wished, inCart, onWish, onCart, onClose, onMap }) {
+export function PackageModal({ onQuery, pkg, wished, inCart, onWish, onCart, onClose, onMap }) {
   const hasOld = pkg.originalPrice && pkg.originalPrice > pkg.price;
   return (
     <Modal onClose={onClose} wide>
@@ -144,6 +145,7 @@ export function PackageModal({ pkg, wished, inCart, onWish, onCart, onClose, onM
           )}
         </div>
         <div className="pd-actions">
+          <button className="btn-pill sm outline-dark" onClick={() => onQuery(pkg.name)}>Ask about this holiday</button>
           <button className={"btn-pill sm " + (inCart ? "added" : "solid")} onClick={() => onCart(pkg.id)}>
             {inCart ? <><Icon name="check" size={14} /> In cart</> : "Add to cart"}
           </button>
@@ -158,7 +160,7 @@ export function PackageModal({ pkg, wished, inCart, onWish, onCart, onClose, onM
 }
 
 /* ---------- checkout ---------- */
-export function CheckoutDrawer({ items, user, settings, onRemove, onClose, onPlaced, onLogin }) {
+export function CheckoutDrawer({ items, user, settings, onQuery, onRemove, onClose, onPlaced, onLogin }) {
   const [f, setF] = useState({ name: displayName(user), email: user?.email || "", phone: "", date: "", notes: "" });
   const [travellers, setTravellers] = useState(2);
   const [code, setCode] = useState("");
@@ -198,7 +200,7 @@ export function CheckoutDrawer({ items, user, settings, onRemove, onClose, onPla
     setBusy(true);
     try {
       const res = await placeBooking({ form: f, items, travellers, coupon, totals, uid: user?.uid });
-      setDone({ ...res, total: totals.total });
+      setDone({ ...res, total: Math.round(totals.total) });
       onPlaced();
     } catch (ex) {
       setErr(ex.code === "PERMISSION_DENIED" || /permission/i.test(ex.message)
@@ -214,7 +216,8 @@ export function CheckoutDrawer({ items, user, settings, onRemove, onClose, onPla
         <div className="done-box">
           <span className="soon-icon"><Icon name="check" size={34} /></span>
           <h3>Thank you, {f.name.split(" ")[0]}!</h3>
-          <p>Your booking request <strong>{done.refNo}</strong> for {inr(done.total)} has been received. Our team will call or email you shortly to confirm availability and share payment details.</p>
+          <p>Your booking request <strong>{done.refNo}</strong> for {inr(done.total)} has been received. Our team will call or email you shortly to confirm availability.</p>
+          <Payment booking={done} onQuery={() => onQuery(done.refNo)} />
           {!user && <p className="small">Tip: create an account to track your bookings.</p>}
           <button className="btn-pill solid block" onClick={onClose}>Close</button>
         </div>
@@ -276,8 +279,9 @@ export function CheckoutDrawer({ items, user, settings, onRemove, onClose, onPla
             <div className="total"><span>Total</span><strong>{inr(totals.total)}</strong></div>
           </div>
           {err && <p className="form-msg err">{err}</p>}
-          <button className="btn-pill solid block" disabled={busy}>{busy ? "Placing booking…" : "Place booking request"}</button>
-          <p className="small center">No payment is taken now. We confirm availability first and then share payment details.</p>
+          <button className="btn-pill solid block" disabled={busy}>{busy ? "Placing booking…" : "Continue to online payment"}</button>
+          <button className="btn-pill block" type="button" disabled={busy} onClick={() => onQuery(items.map(p => p.name).join(", "))}>Ask a query instead</button>
+          <p className="small center">You’ll receive a booking reference before opening your UPI app.</p>
         </form>
       )}
     </Drawer>
@@ -287,7 +291,7 @@ export function CheckoutDrawer({ items, user, settings, onRemove, onClose, onPla
 /* ---------- my bookings ---------- */
 const STATUS_LABEL = { new: "Received", contacted: "Contacted", confirmed: "Confirmed", paid: "Paid", completed: "Completed", cancelled: "Cancelled" };
 
-export function BookingsDrawer({ user, onClose, onLogin }) {
+export function BookingsDrawer({ onQuery, user, onClose, onLogin }) {
   const { list, ready } = useMyBookings(user?.uid);
   return (
     <Drawer title="My bookings" icon="map" onClose={onClose}>
@@ -309,6 +313,7 @@ export function BookingsDrawer({ user, onClose, onLogin }) {
             </div>
             <p>{(b.items || []).map((i) => i.name).join(", ")}</p>
             <small>Travel {b.travelDate} · {b.travellers} traveller{b.travellers > 1 ? "s" : ""} · {inr(b.total)}</small>
+            {b.status === "confirmed" && <Payment booking={b} onQuery={() => onQuery(b.refNo)}/>}
             {b.couponCode && <small>Coupon {b.couponCode} (− {inr(b.discount)})</small>}
           </div>
         ))

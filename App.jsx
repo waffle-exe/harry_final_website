@@ -6,11 +6,12 @@ import Preloader from "./Preloader.jsx";
 import Icon from "./Icons.jsx";
 import TravelMap from "./TravelMap.jsx";
 import TripTracker from "./TripTracker.jsx";
+import { Enquiry } from "./ContactPayment.jsx";
 import AIAssistant from "./AIAssistant.jsx";
 import { useCountUp, useInView, useScrolled, useStoredState } from "./hooks.js";
 import { Drawer, inr } from "./ui.jsx";
-import { AuthModal, BookingsDrawer, CheckoutDrawer, NoticeModal, PackageModal } from "./Panels.jsx";
-import { displayName, saveRequest, subscribe, useAuthUser, useSiteData } from "./store.js";
+import { AuthModal, BookingsDrawer, CheckoutDrawer, PackageModal } from "./Panels.jsx";
+import { displayName, subscribe, useAuthUser, useSiteData } from "./store.js";
 
 const CAT_LABELS = { mountains: "Mountains", rivers: "Rivers & Backwaters", beaches: "Beaches", heritage: "Heritage", wildlife: "Wildlife", international: "International", adventure: "Adventure", spiritual: "Spiritual" };
 const catLabel = (c) => CAT_LABELS[c] || (c ? c.charAt(0).toUpperCase() + c.slice(1) : "Other");
@@ -54,9 +55,9 @@ function Header({ scrolled, active, setActive, wishCount, cartCount, user, onLog
   const [open, setOpen] = useState(false);
   const go = (id) => { setActive(id); setOpen(false); };
   const links = [
-    ["flights", "Flights", "plane"],
-    ["cabs", "Cabs", "car"],
     ["holidays", "Holidays", "mountain"],
+    ["flights", "Flights · Coming soon", "plane"],
+    ["cabs", "Cabs · Coming soon", "car"],
   ];
   return (
     <header className={`header ${scrolled ? "scrolled" : ""} ${open ? "open" : ""}`}>
@@ -100,15 +101,7 @@ function Header({ scrolled, active, setActive, wishCount, cartCount, user, onLog
 
 /* ---------- Search (sits on the right of the hero) ---------- */
 function SearchBox({ active, setActive, onSearch, user }) {
-  const [trip, setTrip] = useState("oneway");
-  const tabs = [["flights", "Flights", "plane"], ["cabs", "Cabs", "car"], ["holidays", "Holidays", "mountain"]];
-  const today = new Date().toISOString().slice(0, 10);
-  const contact = (
-    <>
-      <label>Your name<input name="name" required defaultValue={displayName(user)} autoComplete="name" /></label>
-      <label>Phone<input name="phone" type="tel" inputMode="tel" required pattern="[0-9+\- ]{8,15}" title="Enter a valid phone number" placeholder="98765 43210" autoComplete="tel" /></label>
-    </>
-  );
+  const tabs = [["holidays", "Holidays", "mountain"], ["flights", "Flights", "plane"], ["cabs", "Cabs", "car"]];
   return (
     <form
       className="search"
@@ -117,53 +110,19 @@ function SearchBox({ active, setActive, onSearch, user }) {
       onSubmit={(e) => {
         e.preventDefault();
         const data = Object.fromEntries(new FormData(e.target).entries());
-        if (active === "flights") data.tripType = trip;
-        onSearch(active, data);
-        if (active !== "holidays") e.target.reset();
+        if (active === "holidays") onSearch(data);
       }}
     >
       <h2 className="search-title">Plan your trip</h2>
       <div className="tabs">
         {tabs.map(([id, label, icon]) => (
           <button type="button" key={id} className={active === id ? "on" : ""} onClick={() => setActive(id)}>
-            <Icon name={icon} size={15} /> {label}
+            <Icon name={icon} size={15} /> {label}{id !== "holidays" && <small>Coming soon</small>}
           </button>
         ))}
       </div>
 
-      {active === "flights" && (
-        <>
-          <div className="radios">
-            {[["oneway", "One way"], ["round", "Round trip"]].map(([v, l]) => (
-              <label key={v}><input type="radio" checked={trip === v} onChange={() => setTrip(v)} /> {l}</label>
-            ))}
-          </div>
-          <div className="fields">
-            <label>From<input name="from" required placeholder="Delhi (DEL)" /></label>
-            <label>To<input name="to" required placeholder="Mumbai (BOM)" /></label>
-            <label>Departure<input name="date" type="date" required min={today} /></label>
-            {trip === "round" && <label>Return<input name="returnDate" type="date" min={today} /></label>}
-            <label className={trip === "round" ? "full" : ""}>Travellers
-              <select name="travellers" defaultValue="1">{[1, 2, 3, 4, 5, 6].map((n) => <option key={n}>{n}</option>)}</select>
-            </label>
-            {contact}
-          </div>
-        </>
-      )}
-
-      {active === "cabs" && (
-        <div className="fields">
-          <label className="full">Pickup<input name="pickup" required placeholder="Pickup location" /></label>
-          <label className="full">Drop<input name="drop" required placeholder="Drop location" /></label>
-          <label>Date<input name="date" type="date" required min={today} /></label>
-          <label>Time<input name="time" type="time" required /></label>
-          <label className="full">Cab type
-            <select name="cabType"><option>Hatchback</option><option>Sedan</option><option>SUV</option><option>Tempo Traveller</option></select>
-          </label>
-          {contact}
-        </div>
-      )}
-
+      {active !== "holidays" && <p role="status">{active === "flights" ? "Flight" : "Cab"} bookings are coming soon.</p>}
       {active === "holidays" && (
         <div className="fields">
           <label className="full">Destination<input name="destination" placeholder="Kashmir, Kerala, Ladakh" /></label>
@@ -182,9 +141,8 @@ function SearchBox({ active, setActive, onSearch, user }) {
         </div>
       )}
 
-      <button className="btn-pill solid search-btn" type="submit">
-        <Icon name="search" size={18} /> {active === "holidays" ? "Find holidays" : "Request best price"}
-      </button>
+      {active === "holidays" && <button className="btn-pill solid search-btn" type="submit"><Icon name="search" size={18} /> Find holidays</button>}
+
     </form>
   );
 }
@@ -301,9 +259,10 @@ function Testimonials({ list }) {
 /* ---------- App ---------- */
 export default function App() {
   const [loaded, setLoaded] = useState(false);
-  const [active, setActive] = useState("flights");
+  const [active, setActive] = useState("holidays");
   const [modal, setModal] = useState(null); // notice | login | wishlist | checkout | bookings | package
-  const [notice, setNotice] = useState(null);
+  const [subject, setSubject] = useState("");
+  const ask = (topic = "") => { setSubject(topic); setAi(a => ({ ...a, open: false })); setModal("enquiry"); };
   const [detailId, setDetailId] = useState(null);
   const [wishlist, setWishlist] = useStoredState("yv_wishlist", []);
   const [bookmarks, setBookmarks] = useStoredState("yv_bookmarks", []);
@@ -385,26 +344,12 @@ export default function App() {
 
   const openDetail = (id) => { setDetailId(id); setModal("package"); };
 
-  const onSearch = async (kind, data) => {
-    if (kind === "holidays") {
-      setQuery(data.destination || "");
-      setBudget(data.budget || "any");
-      setFilter("all");
-      setTripFilter("all");
-      scrollToId("packages");
-      return;
-    }
-    try {
-      await saveRequest(kind, data, user?.uid);
-      setNotice({
-        icon: "check",
-        title: "Request received",
-        text: `Thanks ${data.name}! Our team will call you on ${data.phone} with the best ${kind === "flights" ? "fares" : "cab quote"} shortly.`,
-      });
-    } catch (e) {
-      setNotice({ icon: "close", title: "Could not send request", text: "Please try again in a moment or contact us directly. (If this keeps happening the database rules may not be published yet.)" });
-    }
-    setModal("notice");
+  const onSearch = (data) => {
+    setQuery(data.destination || "");
+    setBudget(data.budget || "any");
+    setFilter("all");
+    setTripFilter("all");
+    scrollToId("packages");
   };
 
   const onSubscribe = async (e) => {
@@ -444,7 +389,7 @@ export default function App() {
             <h1 className="line l2">TRAVEL BEYOND</h1>
             <p className="line l3">
               Crave new adventures, quiet mountain mornings and journeys that stay with you?
-              Book flights, cabs and handpicked holidays with Yatra Ventures, and we will make
+              Book handpicked holidays with Yatra Ventures, and we will make
               sure it is an experience you never forget.
             </p>
             <div className="line l4 hero-cta">
@@ -477,7 +422,7 @@ export default function App() {
                   <span className="service-icon"><Icon name={s.icon} size={26} /></span>
                   <h3>{s.title}</h3>
                   <p>{s.text}</p>
-                  <button className="link-btn" onClick={() => chooseTab(s.tab)}>{s.cta} <Icon name="arrow" size={16} /></button>
+                  <button className="link-btn" onClick={() => chooseTab(s.tab)}>{s.tab === "holidays" ? s.cta : "Coming soon"} <Icon name="arrow" size={16} /></button>
                 </div>
               </Reveal>
             ))}
@@ -739,8 +684,8 @@ export default function App() {
           </div>
           <div>
             <h4>Travel</h4>
-            <a href="#top" onClick={() => setActive("flights")}>Flights</a>
-            <a href="#top" onClick={() => setActive("cabs")}>Cabs</a>
+            <a href="#top" onClick={() => setActive("flights")}>Flights · Coming soon</a>
+            <a href="#top" onClick={() => setActive("cabs")}>Cabs · Coming soon</a>
             <a href="#packages">Holidays</a>
             <a href="#trips">Trip types</a>
           </div>
@@ -753,6 +698,7 @@ export default function App() {
           </div>
           <div>
             <h4>Contact</h4>
+            <button className="link-btn" onClick={() => ask()}>Ask customer care</button>
             <a className="f-line" href={`mailto:${settings.email}`}><Icon name="mail" size={15} /> {settings.email}</a>
             <a className="f-line" href={`tel:${String(settings.phone).replace(/[^+\d]/g, "")}`}><Icon name="phone" size={15} /> {settings.phone}</a>
             {settings.address && <span className="f-line"><Icon name="pin" size={15} /> {settings.address}</span>}
@@ -764,6 +710,7 @@ export default function App() {
       <AIAssistant
         open={ai.open}
         seed={ai.seed}
+        settings={settings} onQuery={() => ask()}
         onOpen={() => setAi((a) => ({ ...a, open: true }))}
         onClose={() => setAi((a) => ({ ...a, open: false }))}
         packages={packages}
@@ -777,12 +724,12 @@ export default function App() {
       />
 
       {/* MODALS & DRAWERS */}
-      {modal === "notice" && notice && <NoticeModal {...notice} onClose={() => setModal(null)} />}
+      {modal === "enquiry" && <Drawer title="Ask customer care" icon="message" onClose={() => setModal(null)}><Enquiry subject={subject} user={user}/></Drawer>}
 
       {modal === "login" && <AuthModal user={user} onClose={() => setModal(null)} onDone={setModal} />}
 
       {modal === "package" && detailPkg && (
-        <PackageModal
+        <PackageModal onQuery={ask}
           pkg={detailPkg}
           wished={wishlist.includes(detailPkg.id)}
           inCart={cart.includes(detailPkg.id)}
@@ -793,7 +740,7 @@ export default function App() {
         />
       )}
 
-      {modal === "bookings" && <BookingsDrawer user={user} onClose={() => setModal(null)} onLogin={() => setModal("login")} />}
+      {modal === "bookings" && <BookingsDrawer onQuery={ask} user={user} onClose={() => setModal(null)} onLogin={() => setModal("login")} />}
 
       {modal === "wishlist" && (
         <Drawer title="Wishlist & bookmarks" icon="heart" onClose={() => setModal(null)}>
@@ -843,7 +790,7 @@ export default function App() {
       )}
 
       {modal === "checkout" && (
-        <CheckoutDrawer
+        <CheckoutDrawer onQuery={ask}
           items={cartItems}
           user={user}
           settings={settings}

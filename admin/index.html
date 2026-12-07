@@ -608,14 +608,14 @@ const enqDetail = (r) => {
   return esc(r.message || JSON.stringify(r));
 };
 VIEWS.enquiries = {
-  title: "Flight & cab enquiries",
+  title: "Travel enquiries",
   shell: () => `<div class="toolbar">${searchBox("Search name, phone, route…")}<div id="chipbar"></div></div><div id="list"></div>`,
   list() {
     const all = list("requests").sort(byNew);
     const counts = { all: all.length, flights: 0, cabs: 0 }; all.forEach((r) => { counts[r.type] = (counts[r.type] || 0) + 1; });
-    $("#chipbar").innerHTML = chips([["all", "All"], ["flights", "Flights"], ["cabs", "Cabs"]], F.type, "type", counts);
-    const rows = all.filter((r) => (F.type === "all" || r.type === F.type) && match(r, ["name", "phone", "from", "to", "pickup", "drop"]));
-    if (!rows.length) return `<div class="tablewrap">${empty(all.length ? "No enquiries match" : "No enquiries yet", "Requests sent from the Flights and Cabs tabs of the website appear here.")}</div>`;
+    $("#chipbar").innerHTML = chips([["all", "All"], ["holiday", "Holiday / support"], ["flights", "Flights"], ["cabs", "Cabs"]], F.type, "type", counts);
+    const rows = all.filter((r) => (F.type === "all" || r.type === F.type) && match(r, ["name", "phone", "from", "to", "pickup", "drop", "message"]));
+    if (!rows.length) return `<div class="tablewrap">${empty(all.length ? "No enquiries match" : "No enquiries yet", "Customer queries and callback requests appear here.")}</div>`;
     return `<div class="tablewrap"><div class="scroll"><table class="stack"><thead><tr><th>Received</th><th>Type</th><th>Customer</th><th>Request</th><th>Status</th><th></th></tr></thead><tbody>${rows.map((r) => `
       <tr>
         <td class="first"><div class="t1">${when(r.createdAt)}</div></td>
