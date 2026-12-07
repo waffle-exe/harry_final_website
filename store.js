@@ -1,3 +1,4 @@
+import { repairLegacyLocation } from "./admin/legacy-location.js";
 import { useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { get, onValue, push, ref, runTransaction, update } from "firebase/database";
@@ -12,7 +13,9 @@ const num = (v) => (v === "" || v == null || Number.isNaN(Number(v)) ? null : Nu
 const listOf = (v) => (v && typeof v === "object" ? Object.entries(v).map(([id, x]) => ({ ...x, id })) : []);
 const byOrder = (a, b) => (a.order ?? 1e9) - (b.order ?? 1e9) || (a.createdAt || 0) - (b.createdAt || 0);
 
-export const normPackage = (p) => ({
+export const normPackage = (source) => {
+  const p = repairLegacyLocation(source);
+  return {
   ...p,
   price: Number(p.price) || 0,
   originalPrice: num(p.originalPrice),
@@ -23,8 +26,12 @@ export const normPackage = (p) => ({
   lat: num(p.lat),
   lng: num(p.lng),
   category: p.category || "other",
-});
-export const normGem = (g) => ({ ...g, trips: toArr(g.trips), lat: num(g.lat), lng: num(g.lng), crowd: Math.min(5, Math.max(1, Number(g.crowd) || 1)) });
+  };
+};
+export const normGem = (source) => {
+  const g = repairLegacyLocation(source);
+  return { ...g, trips: toArr(g.trips), lat: num(g.lat), lng: num(g.lng), crowd: Math.min(5, Math.max(1, Number(g.crowd) || 1)) };
+};
 
 /* ---------- one realtime node ---------- */
 function useNode(path, enabled = true) {

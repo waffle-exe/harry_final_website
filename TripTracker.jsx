@@ -53,6 +53,7 @@ export default function TripTracker({user,onLogin}) {
       {user && error && <p>Couldn’t load bookings. Check your connection.</p>}
       {user && ready && !error && !list.length && <p>No bookings linked to this account yet.</p>}
       {bookingId && !point && <p>The team hasn’t shared a location for this booking yet.</p>}
+      {bookingId && point?.locationLabel && <p>{point.locationLabel}</p>}
       {point && <p>Last update · {new Date(point.updatedAt).toLocaleString()}</p>}
     </div>
   </div>;

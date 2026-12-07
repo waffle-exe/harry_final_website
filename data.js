@@ -45,11 +45,11 @@ export const SEED_GEMS = [
 export function buildPlaces(packages, gems) {
   return [
     ...packages.filter((p) => p.lat != null && p.lng != null).map((p) => ({
-      id: `p${p.id}`, ref: p.id, kind: "popular", name: p.name, region: p.region, blurb: p.blurb, img: p.img,
+      id: `p${p.id}`, ref: p.id, kind: "popular", name: p.name, region: p.locationLabel || p.region, blurb: p.blurb, img: p.img,
       lat: p.lat, lng: p.lng, extra: `${p.days} · from ₹${Number(p.price).toLocaleString("en-IN")}`,
     })),
     ...gems.filter((g) => g.lat != null && g.lng != null).map((g) => ({
-      id: g.id, ref: g.id, kind: "gem", name: g.name, region: g.region, blurb: g.blurb, img: g.img,
+      id: g.id, ref: g.id, kind: "gem", name: g.name, region: g.locationLabel || g.region, blurb: g.blurb, img: g.img,
       lat: g.lat, lng: g.lng, extra: `${CROWD_LABELS[(g.crowd || 1) - 1]} · Best ${g.season}`,
     })),
   ];

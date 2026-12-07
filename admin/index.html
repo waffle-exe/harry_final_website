@@ -243,6 +243,8 @@ window.__SEED__ = {"packages":[{"active":true,"inclusions":["Accommodation on tw
 </script>
 
 <script type="module">
+import { repairLegacyLocation } from "./legacy-location.js";
+import { createPicker, pickerHTML } from "./place-picker.js";
 /* BEGIN STANDALONE FIREBASE */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile }
@@ -647,8 +649,6 @@ const PKG_FIELDS = [
   { k: "inclusions", l: "Included", t: "lines", ph: "Breakfast\nCab transfers", hint: "One item per line." },
   { k: "exclusions", l: "Not included", t: "lines", ph: "Flights\nLunch & dinner", hint: "One item per line." },
   { k: "trips", l: "Suits these trip types", t: "trips", full: 1 },
-  { k: "lat", l: "Latitude", t: "number", step: "any", hint: "Optional. Needed to show a pin on the map." },
-  { k: "lng", l: "Longitude", t: "number", step: "any" },
   { k: "active", l: "Visible on website", t: "check", full: 1 },
 ];
 const GEM_FIELDS = [
@@ -662,8 +662,6 @@ const GEM_FIELDS = [
   { k: "img", l: "Image link (URL)", t: "url", req: 1, full: 1, preview: 1, ph: "https://…" },
   { k: "pos", l: "Image focus", ph: "center 40%", hint: "CSS background-position, e.g. center 30%" },
   { k: "trips", l: "Suits these trip types", t: "trips", full: 1 },
-  { k: "lat", l: "Latitude", t: "number", step: "any", req: 1 },
-  { k: "lng", l: "Longitude", t: "number", step: "any", req: 1 },
   { k: "active", l: "Visible on website", t: "check", full: 1 },
 ];
 const REVIEW_FIELDS = [
@@ -750,17 +748,23 @@ function nextOrder(node) { return list(node).reduce((m, x) => Math.max(m, Number
 function openEntity(kind, id, preset) {
   const E = ENT[kind];
   const existing = id ? (D[E.node] || {})[id] : null;
-  const vals = preset || existing || E.blank();
+  const vals = repairLegacyLocation(preset || existing || E.blank());
   openModal({
     title: (id ? "Edit " : "Add ") + E.label,
-    body: `<form id="entForm" class="formgrid">${E.fields.map((f) => fieldHTML(f, f.k === "active" ? vals.active !== false : vals[f.k])).join("")}</form>`,
+    body: `<form id="entForm" class="formgrid">${E.fields.map((f) => fieldHTML(f, f.k === "active" ? vals.active !== false : vals[f.k])).join("")}${kind === "reviews" ? "" : pickerHTML}</form>`,
     footer: `<button class="btn" type="button" data-act="close-modal">Cancel</button><button class="btn primary" type="submit" form="entForm" id="saveBtn">${id ? "Save changes" : "Add " + E.label}</button>`,
     onMount: () => {
+      const picker = kind === "reviews" ? null : createPicker($("#entForm [data-picker]"),vals,vals.name || "");
       const img = $("#f_img");
       if (img) img.addEventListener("input", () => { const p = $("#prev_img"); p.style.backgroundImage = img.value ? `url('${img.value.replace(/'/g, "%27")}')` : ""; p.textContent = img.value ? "" : "Image preview"; });
       $("#entForm").onsubmit = async (e) => {
         e.preventDefault();
         const out = readForm(e.target, E.fields);
+        if (picker) {
+          const location = picker.value(kind === "gems");
+          if (location === undefined) return;
+          if (location) Object.assign(out,location);
+        }
         const btn = $("#saveBtn"); btn.disabled = true;
         try {
           const key = id || push(ref(db, E.node)).key;
@@ -983,22 +987,18 @@ function openBooking(id) {
         <div class="tot"><span>Total</span><span>${inr(b.total)}</span></div>
       </div>
       ${b.uid ? `<div class="sec-title">Share trip location with this customer</div>
-      <div class="form-grid">
-        <label class="f">Latitude<input id="tripLat" type="number" step="any" min="-90" max="90" value="${esc(b.location?.lat ?? "")}"></label>
-        <label class="f">Longitude<input id="tripLng" type="number" step="any" min="-180" max="180" value="${esc(b.location?.lng ?? "")}"></label>
-      </div>
+      ${pickerHTML}
       <button class="btn" type="button" id="publishPoint">Share location</button>
       <button class="btn" type="button" id="clearPoint">Clear shared location</button>` : ""}
       <label class="f">Internal note (only admins see this)<textarea id="bkNote" placeholder="Called customer, payment link sent…">${esc(b.adminNote || "")}</textarea></label>`,
     footer: `<button class="btn danger" type="button" data-act="del-booking" data-id="${esc(id)}">Delete</button><button class="btn" type="button" data-act="close-modal">Close</button><button class="btn primary" type="button" id="noteSave">Save note</button>`,
     onMount: () => {
       if (b.uid) {
+        const picker = createPicker($("#modalRoot [data-picker]"),b.location || {});
         const publish = async (clear) => {
-          const lat = $("#tripLat").valueAsNumber, lng = $("#tripLng").valueAsNumber;
-          if (!clear && (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat)>90 || Math.abs(lng)>180)) {
-            toast("Enter valid latitude and longitude."); return;
-          }
-          const location = clear ? null : {lat,lng,updatedAt:{".sv":"timestamp"}};
+          const selected = clear ? null : picker.value(true);
+          if (selected === undefined) return;
+          const location = clear ? null : {...selected,updatedAt:{".sv":"timestamp"}};
           try {
             await update(ref(db), {[`bookings/${id}/location`]:location,[`userBookings/${b.uid}/${id}/location`]:location});
             closeModal(); toast(clear ? "Location cleared" : "Location shared with customer");

@@ -50,7 +50,7 @@ Then run the website: `npm install && npm run dev`.
 - **Coupon usage limits** are enforced in the browser. They stop honest overuse, but a determined visitor could tamper with the counter. For strict enforcement, move booking creation into a Cloud Function.
 - Images are stored as **links** (Firebase Storage now requires a paid plan). Use Unsplash, your own site, or any public image URL.
 - The Firebase web config in the code is meant to be public. Security comes from the database rules above – keep them published.
-- The live map can follow a visitor’s device after permission is granted. For an account booking, open it in Admin → Bookings and share the latest latitude and longitude. The customer’s signed-in map receives updates through Firebase.
+- The live map can follow a visitor’s device after permission is granted. For an account booking, open it in Admin → Bookings and search for the current place, select it, and share the location. The customer’s signed-in map receives updates through Firebase.
 
 ## Files
 ```
@@ -76,3 +76,9 @@ Yatra answers travel and support questions directly in the browser using the cur
 ## Vercel update
 
 Replace the files beside the existing package.json and deploy the same Vite project (npm run build, output dist). The build includes /admin/index.html. The website and admin point to the same Firebase project. Existing Firebase rules support the location updates in bookings and userBookings. The destination map uses OpenStreetMap street tiles and a bundled Natural Earth overview. Browser location requires HTTPS or localhost.
+
+## Choosing a map location
+
+In Holidays, Hidden gems, or a registered customer’s booking, enter the city (for example Jammu), click Find place, choose the result with the correct state and country, and preview the pin before saving. City search uses a bundled GeoNames directory, including smaller Indian destinations. For hotels, landmarks and exact pickup points, use Find in Google Maps, select the place, and paste its pin link into the same field. Expanded Google Maps links work directly. Short share links use the included Vercel function; on a static host open the short link and copy the expanded place URL. A URL showing only a map viewport does not identify a selected place.
+
+City directory adapted from GeoNames (https://www.geonames.org/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Names, administrative areas, countries and coordinates were selected and repackaged for local search.
