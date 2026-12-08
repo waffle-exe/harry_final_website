@@ -75,7 +75,7 @@ Yatra answers travel and support questions directly in the browser using the cur
 
 ## Vercel update
 
-Replace the files beside the existing package.json and deploy the same Vite project (npm run build, output dist). The build includes /admin/index.html. The website and admin point to the same Firebase project. Existing Firebase rules support the location updates in bookings and userBookings. The destination map uses OpenStreetMap street tiles and a bundled Natural Earth overview. Browser location requires HTTPS or localhost.
+Replace the files beside the existing package.json and deploy the same Vite project (npm run build, output dist). The build includes /admin/index.html. The website and admin point to the same Firebase project. Existing Firebase rules support the location updates in bookings and userBookings. The destination and live tracking maps use OpenFreeMap vector tiles with English-first labels (Latin-script names when no English translation exists), via MapLibre and its Leaflet adapter. No map API key or extra npm dependency is required. The pinned renderer loads from UNPKG at runtime; if the service or WebGL is unavailable, the bundled Natural Earth overview remains available. Browser location requires HTTPS or localhost.
 
 ## Choosing a map location
 
