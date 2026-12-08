@@ -820,3 +820,14 @@ img, svg, video { max-width: 100%; }
 .map-warning:not(:empty) { display:block; padding:4px 8px; border-radius:4px; background:#fff; color:#18352e; font:12px/1.4 sans-serif }
 .leaflet-pane svg,.leaflet-container img.leaflet-tile { max-width:none }
 .track-panel select { display:block; max-width:100%; margin-top:6px; padding:8px }
+
+
+/* Map-only viewport styling from the English-map redesign. */
+#map .map-box, #tracker .map-box { min-height: 440px; background: #e3e9df; border-radius: 9px; border-color: #e0e4dc; box-shadow: none; }
+#map .map-box .leaflet-host, #tracker .map-box .leaflet-host { background: #e3e9df; }
+#map .leaflet-control-attribution, #tracker .leaflet-control-attribution { background: #fffffff0 !important; color: #46584d !important; }
+#map .leaflet-control-attribution a, #tracker .leaflet-control-attribution a { color: #2d604e !important; }
+@media (max-width: 760px) {
+  #map .map-box, #tracker .map-box { min-height: 320px; }
+  #tracker .tracker-layout .map-box { min-height: 310px; }
+}
