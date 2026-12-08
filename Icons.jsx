@@ -2,6 +2,7 @@ import React from "react";
 
 /* Simple line icons (inline SVG, no emojis) */
 const P = {
+  instagram: (<><rect x="2" y="2" width="20" height="20" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" /></>),
   plane: (<><line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" /></>),
   car: (<><path d="M5 17H3v-4l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 8l2 5v4h-2" /><path d="M3 13h18" /><circle cx="7.5" cy="17" r="1.8" /><circle cx="16.5" cy="17" r="1.8" /><path d="M9.3 17h5.4" /></>),
   mountain: (<path d="M2 20l6.5-11 4 6.5 3-4.5L22 20z" />),

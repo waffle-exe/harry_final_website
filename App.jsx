@@ -712,6 +712,7 @@ export default function App() {
             <a className="f-line" href={`mailto:${settings.email}`}><Icon name="mail" size={15} /> {settings.email}</a>
             <a className="f-line" href={`tel:${String(settings.phone).replace(/[^+\d]/g, "")}`}><Icon name="phone" size={15} /> {settings.phone}</a>
             {settings.address && <span className="f-line"><Icon name="pin" size={15} /> {settings.address}</span>}
+            <a className="f-line" href="https://www.instagram.com/yatraaventure/" target="_blank" rel="noopener noreferrer" aria-label="Follow Yatra Ventures on Instagram, opens in a new tab"><Icon name="instagram" size={15} /> @yatraaventure</a>
           </div>
         </div>
         <p className="copy">© {new Date().getFullYear()} Yatra Ventures. All rights reserved.</p>
